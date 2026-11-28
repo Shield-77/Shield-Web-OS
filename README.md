@@ -6,11 +6,20 @@
 
 SHIELD OS est un environnement de bureau web gratuit créé par [Shield-77](https://github.com/Shield-77), principalement pour les Chromebook scolaires. Il fonctionne depuis un fichier HTML local, sans installation, serveur, compte externe ni droits administrateur. Ce n'est pas un système d'exploitation natif et il ne contourne pas les restrictions de ChromeOS.
 
-## Première version : 0.13.2 (expérimentale)
+## Téléchargements — SHIELD OS 0.13.2
 
-Le projet est encore expérimental. Les fichiers de la première version sont préparés pour publication : `ShieldOS-0.13.2.html` (autonome) et `ShieldOS-0.13.2-source.zip` (sources, licences et HTML). Leur mise en ligne reste à effectuer.
+> Version expérimentale. Les deux fichiers sont prêts, mais la release n'est pas encore publiée. Les liens directs ci-dessous seront actifs après la publication du tag `0.13.2` et l'ajout des fichiers portant exactement ces noms.
 
-Une fois disponibles, télécharger `ShieldOS-0.13.2.html` depuis [Releases](https://github.com/Shield-77/Shield-Web-OS/releases), puis l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer le plein écran lorsque le navigateur l'autorise. Ctrl seul ouvre le menu SHIELD ; les combinaisons Ctrl+C, Ctrl+V et Ctrl+S restent disponibles.
+| Fichier | Description |
+| --- | --- |
+| [ShieldOS-0.13.2.html](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.2/ShieldOS-0.13.2.html) | Version autonome : télécharger puis ouvrir dans Chrome. |
+| [ShieldOS-0.13.2-source.zip](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.2/ShieldOS-0.13.2-source.zip) | Archive complète : HTML, sources modifiables, script de construction, crédits et licences. |
+
+[Voir toutes les releases](https://github.com/Shield-77/Shield-Web-OS/releases)
+
+## Démarrage
+
+Une fois le HTML disponible, ouvrir le fichier dans Chrome. Appuyer sur Entrée pour lancer le plein écran lorsque le navigateur l'autorise. Ctrl seul ouvre le menu SHIELD ; les combinaisons Ctrl+C, Ctrl+V et Ctrl+S restent disponibles.
 
 ## Applications
 
