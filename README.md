@@ -6,11 +6,11 @@
 
 SHIELD OS est un environnement de bureau web gratuit créé par [Shield-77](https://github.com/Shield-77), principalement pour les Chromebook scolaires. Il fonctionne depuis un fichier HTML local, sans installation, serveur, compte externe ni droits administrateur. Ce n'est pas un système d'exploitation natif et il ne contourne pas les restrictions de ChromeOS.
 
-## Première version : 0.13.1 (release candidate)
+## Première version : 0.13.2 (expérimentale)
 
-Le projet est encore expérimental. Les fichiers de la première version doivent être ajoutés au dépôt avant la publication de la release.
+Le projet est encore expérimental. Les fichiers de la première version sont préparés pour publication : `ShieldOS-0.13.2.html` (autonome) et `ShieldOS-0.13.2-source.zip` (sources, licences et HTML). Leur mise en ligne reste à effectuer.
 
-Une fois disponibles, télécharger `ShieldOS.html` depuis [Releases](https://github.com/Shield-77/Shield-Web-OS/releases), puis l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer le plein écran lorsque le navigateur l'autorise. Ctrl seul ouvre le menu SHIELD ; les combinaisons Ctrl+C, Ctrl+V et Ctrl+S restent disponibles.
+Une fois disponibles, télécharger `ShieldOS-0.13.2.html` depuis [Releases](https://github.com/Shield-77/Shield-Web-OS/releases), puis l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer le plein écran lorsque le navigateur l'autorise. Ctrl seul ouvre le menu SHIELD ; les combinaisons Ctrl+C, Ctrl+V et Ctrl+S restent disponibles.
 
 ## Applications
 
@@ -27,7 +27,7 @@ Une fois disponibles, télécharger `ShieldOS.html` depuis [Releases](https://gi
 
 ## Matériel cible
 
-ASUS Chromebook CM1406CM4A, MediaTek Kompanio 540, Mali-G57 MC2, 8 Go de RAM, écran 1920 × 1200, clavier AZERTY. D'autres appareils compatibles avec les API du navigateur peuvent fonctionner, sans garantie.
+ASUS Chromebook CM1406CM4A, MediaTek Kompanio 540, Mali-G57 MC2, 8 Go de RAM, écran 1920 × 1200, clavier AZERTY. Le CPU BOOT affiche la version et cette cible déclarée, sans prétendre détecter le modèle. D'autres appareils compatibles avec les API du navigateur peuvent fonctionner, sans garantie.
 
 ## Vie privée et limites
 
@@ -52,7 +52,7 @@ Le paquet source préparé contient `src/ShieldOS.template.html`, `src/dj.html` 
 - **LibreOffice** : utilisé uniquement pour vérifier l'ouverture des exports DOCX et ODT. Aucun composant ni code LibreOffice n'est intégré à SHIELD Writer.
 - API natives HTML, CSS, JavaScript, Canvas et Web Audio : fournies par le navigateur, non redistribuées.
 
-La distribution combinée est prévue sous **GNU GPL-3.0-only**, avec conservation de la notice MIT du noyau et de toutes les notices GPL d'origine. Le texte GPL est disponible sur [gnu.org](https://www.gnu.org/licenses/gpl-3.0.html). Les fichiers LICENSE, LICENSE-MIT.txt, CREDITS.md, NOTICE.md et les notices amont accompagnent le paquet source préparé. Les droits sur les contenus importés restent à leurs titulaires.
+La distribution combinée est sous **GNU GPL-3.0-only**, avec conservation de la notice MIT du noyau et de toutes les notices GPL d'origine. Le texte GPL est disponible sur [gnu.org](https://www.gnu.org/licenses/gpl-3.0.html). Les fichiers LICENSE, LICENSE-MIT.txt, CREDITS.md, NOTICE.md et les notices amont accompagnent le paquet source préparé. Les droits sur les contenus importés restent à leurs titulaires.
 
 Merci aux équipes de devkitPro, Luma3DS, Aroma, Tiramisu, Pretendo et à la communauté homebrew. Ces remerciements ne signifient pas que leur code est inclus dans SHIELD OS.
 
