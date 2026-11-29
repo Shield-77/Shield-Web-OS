@@ -30,16 +30,17 @@ Pourquoi avoir un ordinateur aussi capable pour ne presque rien en faire ?
 
 **Prendre le problème à l'envers.**
 
-## Téléchargements : SHIELD OS 0.13.4
+## Téléchargements : SHIELD OS 0.13.5
 
-> Préversion publique expérimentale.
+> Préversion publique expérimentale. Le code de la 0.13.5 est disponible sur la branche principale. Les fichiers de release sont disponibles sur la page Releases une fois le tag publié.
 
 | Fichier | Description |
 | --- | --- |
-| [ShieldOS-0.13.4.html](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.4/ShieldOS-0.13.4.html) | Version autonome (440 459 octets, environ 430 Kio) : télécharger puis ouvrir dans Chrome. |
-| [Code source (ZIP de main)](https://github.com/Shield-77/Shield-Web-OS/archive/refs/heads/main.zip) | Archive GitHub contenant le HTML, les sources modifiables, le script de construction, les crédits et les licences. |
+| [ShieldOS.html (0.13.5)](https://raw.githubusercontent.com/Shield-77/Shield-Web-OS/main/ShieldOS.html) | Version autonome : enregistrer le fichier (555 375 octets pour la 0.13.5), puis l'ouvrir dans Chrome. |
+| [Code source (ZIP de main)](https://github.com/Shield-77/Shield-Web-OS/archive/refs/heads/main.zip) | Sources modifiables, HTML autonome, script de construction, crédits et licences. |
+| [Releases officielles](https://github.com/Shield-77/Shield-Web-OS/releases) | Versions numérotées et archives source correspondant à chaque tag. |
 
-[Voir toutes les releases](https://github.com/Shield-77/Shield-Web-OS/releases)
+**Avant une mise à jour :** exporter les documents Writer et Slides et, lorsque disponible, une sauvegarde SHIELD Recovery. Le stockage d'un fichier HTML local peut être isolé selon son chemin dans Chrome. Ne pas supprimer l'ancien fichier avant d'avoir vérifié la migration des données.
 
 ## Démarrage
 
@@ -49,16 +50,57 @@ Télécharger le HTML et l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer l
 
 | Application | Fonction |
 | --- | --- |
-| SHIELD Writer | Traitement de texte, images, tableaux, ShieldDoc, exports DOCX/ODT simplifiés et impression PDF |
-| SHIELD DJ Lite | Lecteur audio local et effets en temps réel |
+| SHIELD Writer | Traitement de texte, images, tableaux, zones de texte, ShieldDoc, exports DOCX/ODT simplifiés et impression PDF |
+| SHIELD DJ Lite | Lecteur audio local, effets en temps réel et Lyrics Studio |
 | SHIELD Calculator | Calculatrice et historique |
 | SHIELD Converter | Conversion audio vers WAV ; vidéo et images prévues |
-| SHIELD Control | Paramètres, personnalisation, audio, profils et réseau interne |
-| SHIELD Pulse | Gestion des fenêtres et activité observable des applications |
+| SHIELD Control | Paramètres, thèmes, audio, profils, Recovery et réseau interne |
+| SHIELD Pulse | Gestion des fenêtres, activité observable et benchmark local |
 | SHIELD History | Histoire du projet et crédits |
 | SHIELD Guide | Guides rapides, complets et accompagnés, illustrés |
-| SHIELD Slides | Création de diaporamas, transitions, mode présentation et export HTML |
+| SHIELD Slides | Édition visuelle, transitions, présentation plein écran, exports HTML, PPTX et ODP |
 | SHIELD OS Updater | Vérification des versions GitHub et téléchargement des mises à jour |
+
+## Nouveautés de la 0.13.5
+
+Cette préversion regroupe les révisions de développement postérieures à la 0.13.4. Les numéros internes 0.13.6 à 0.13.12 ne sont pas des releases publiques.
+
+### Bureautique
+
+- Writer : dessiner, déplacer et redimensionner des zones de texte directement sur la feuille ; huit poignées de redimensionnement, déplacement par le reste de la bordure, désélection au clic extérieur et suppression isolée des zones vides avec Suppr.
+- Slides : titre, description, image et jusqu'à 30 zones de texte supplémentaires par diapositive, avec position, taille, couleur, police et alignement personnalisables. Duplication des diapositives et édition visuelle.
+- Présentation avec F, sortie avec F ou Échap, plein écran lorsque Chrome l'autorise, sans quitter le plein écran du bureau si celui-ci était déjà actif.
+- Exports PPTX et ODP éditables, vérifiés dans LibreOffice Impress. PowerPoint lui-même n'a pas été testé. Les transitions sont conservées dans ShieldSlides et HTML autonome, pas dans les exports PPTX/ODP. Les deux formats bureautiques sont uniquement des exports.
+- Les zones Writer restent positionnées dans ShieldDoc et à l'impression ; les exports DOCX/ODT simplifiés conservent le texte dans le flux plutôt que sous forme de cadres flottants.
+
+### DJ Lite et Lyrics Studio
+
+- Affichage local des paroles synchronisées avec la lecture : LRC classique et enrichi, certaines métadonnées MP3 ID3 USLT/SYLT, import TXT manuel et recherche de LRC homonyme dans le dossier. Animations par phrase ou par mot selon les repères disponibles, retour à la ligne et taille adaptative. Aucun service de transcription ou téléchargement de paroles.
+- Preset STUDIO : 0,75 s, naturelle, mix 100 %, pré-délai 100 ms. Ancien STUDIO ROOM renommé CHAMBRE / PETITE PIÈCE : 0,30 s, naturelle, mix 100 %, pré-délai 0 ms. Algorithmes DSP inchangés.
+- Correctif des curseurs à la souris : les flèches pilotent de nouveau la qualité et le pitch, sans modifier par erreur le volume précédemment sélectionné.
+
+### Paramètres, profils et récupération
+
+- Apparence : thèmes Clair, Sombre et Cyber, neuf accents prédéfinis et sélecteur personnalisé. Préférences locales par profil ; les documents et l'identité interne de DJ ne changent pas.
+- Stockage / SHIELD Recovery : estimation du stockage de session, export individuel ou complet en `.shieldbackup` chiffré AES-256-GCM (PBKDF2-SHA256, 210 000 itérations), restauration et rappel facultatif de sauvegarde. Les données locales elles-mêmes ne sont pas chiffrées.
+- Clé de secours de 128 bits : réinitialisation du mot de passe sans changer l'identifiant du profil. Conserver la clé hors de SHIELD ; elle est invalidée après utilisation. Les profils existants peuvent en générer une depuis une session ouverte. Sans clé ni autre moyen de récupération préalablement configuré, l'accès n'est pas garanti.
+- Gestion du profil : modifier le nom et le mot de passe, renouveler la clé, exporter une sauvegarde et supprimer son propre profil avec authentification, proposition de sauvegarde et confirmation du nom. Les autres profils sont conservés.
+- Fermer les autres onglets SHIELD avant toute restauration ou suppression. Les médias, documents déjà exportés et brouillons Writer invités doivent être conservés séparément.
+
+### Performances et stabilité
+
+- Grille du bureau corrigée : quitter le plein écran ne remplace plus les positions préférées des raccourcis par des positions temporaires.
+- Réduction des rendus inutiles du splash, de Pulse, de la barre des tâches et des notifications. Suspension des visualisations DJ hors de vue sans interrompre la musique.
+- Navigation Slides optimisée, réduction des sauvegardes et traitements redondants dans Writer et Slides.
+- Encodage WAV optimisé et Web Worker ponctuel pour les gros fichiers, avec repli compatible si les Workers sont indisponibles.
+- Benchmark local dans Pulse, export JSON, sans télémétrie ni test automatique permanent.
+- Version du menu, du démarrage et d'Updater synchronisée avec la constante VERSION ; History actualisé.
+
+### Premières observations sur le Chromebook
+
+Sur l'ASUS CM1406CM4A, le rapport de benchmark 0.13.5 (fichier local, plein écran 1536 × 960 CSS, animations actives, économie désactivée, DJ réduit) indique 60,01 rappels d'animation par seconde, 16,66 ms d'intervalle moyen et aucun intervalle supérieur à 33 ms sur 90 échantillons.
+
+Une observation séparée de Chrome pendant la lecture audio indique environ 87 Mo de mémoire pour l'onglet. Une observation antérieure sur 0.13.4 indiquait environ 99 Mo ; les conditions n'étant pas contrôlées, ces valeurs ne démontrent pas un gain global de RAM. Le tas JavaScript indicatif du benchmark n'est pas la RAM totale de Chrome. Voir [TESTS.md](TESTS.md) pour les validations ciblées et leurs limites.
 
 ## Une histoire qui commence sur Old Nintendo 3DS
 
@@ -85,7 +127,7 @@ ASUS Chromebook CM1406CM4A, MediaTek Kompanio 540, Mali-G57 MC2, 8 Go de RAM, é
 ## Vie privée et limites
 
 - Priorité au fonctionnement hors ligne, sans publicité ni télémétrie.
-- Les profils locaux ne constituent pas un coffre chiffré. Le Boot de confiance réduit la protection de l'accès local.
+- Les profils locaux ne constituent pas un coffre chiffré. Seuls les fichiers de sauvegarde Recovery sont chiffrés. Le Boot de confiance réduit la protection de l'accès local.
 - Le stockage et le plein écran dépendent du navigateur et des politiques de l'appareil.
 - Le mode réseau interne ne contrôle pas le Wi-Fi de ChromeOS.
 - Les exports bureautiques avancés et la pagination restent expérimentaux.
@@ -102,10 +144,10 @@ Le dépôt contient `src/ShieldOS.template.html`, `src/dj.html` et `build.py`. A
 - **ChatGPT et OpenAI Codex** : assistance à la programmation, aux corrections et à la documentation.
 - [SHIELD DJ Lite Web](https://github.com/Shield-77/Shield-DJ-Lite-Web) : moteur audio intégré, version 1.56 MASTER STUDIO, adapté au gestionnaire de fenêtres, au volume système et à la visibilité.
 - [SHIELD DJ Lite](https://github.com/Shield-77/Shield-DJ-Lite) et [SHIELD Theme Maker](https://github.com/Shield-77/Shield-Theme-Maker) : provenance de concepts audio et de l'algorithme de rééchantillonnage Q16 PCM16, selon les crédits amont.
-- **LibreOffice** : utilisé uniquement pour vérifier l'ouverture des exports DOCX et ODT. Aucun composant ni code LibreOffice n'est intégré à SHIELD Writer.
+- **LibreOffice** : utilisé uniquement pour vérifier l'ouverture des exports DOCX, ODT, PPTX et ODP. Aucun composant ni code LibreOffice ou Microsoft Office n'est intégré.
 - API natives HTML, CSS, JavaScript, Canvas et Web Audio : fournies par le navigateur, non redistribuées.
 
-La distribution combinée est sous **GNU GPL-3.0-only**, avec conservation de la notice MIT du noyau et de toutes les notices GPL d'origine. Le texte GPL est disponible sur [gnu.org](https://www.gnu.org/licenses/gpl-3.0.html). Les fichiers LICENSE, LICENSE-MIT.txt, CREDITS.md, NOTICE.md et les notices amont accompagnent le paquet source préparé. Les droits sur les contenus importés restent à leurs titulaires.
+La distribution combinée est sous **GNU GPL-3.0-only**, avec conservation de la notice MIT du noyau et de toutes les notices GPL d'origine. Le texte GPL est disponible sur [gnu.org](https://www.gnu.org/licenses/gpl-3.0.html). Les fichiers LICENSE, LICENSE-MIT.txt, CREDITS.md, NOTICE.md et les notices amont accompagnent le dépôt et les archives source. Les droits sur les contenus importés restent à leurs titulaires.
 
 Merci aux équipes de devkitPro, Luma3DS, Aroma, Tiramisu, Pretendo et à la communauté homebrew. Ces remerciements ne signifient pas que leur code est inclus dans SHIELD OS.
 

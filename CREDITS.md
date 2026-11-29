@@ -1,15 +1,11 @@
 # Crédits — SHIELD OS
-
-- **Shield-77 / SHIELD Technologies** : conception, identité, fonctionnalités, direction créative et tests sur matériel réel.
-- **ChatGPT et OpenAI Codex** : assistance à la programmation, à la documentation et aux tests ; aucun service ou modèle OpenAI intégré à l'exécution.
-- [SHIELD DJ Lite Web](https://github.com/Shield-77/Shield-DJ-Lite-Web) : moteur audio intégré, version 1.56 MASTER STUDIO.
-- [SHIELD DJ Lite](https://github.com/Shield-77/Shield-DJ-Lite) et [SHIELD Theme Maker](https://github.com/Shield-77/Shield-Theme-Maker) : concepts audio et rééchantillonnage PCM16 Q16, selon les crédits amont.
-- **LibreOffice** : utilisé uniquement comme outil externe pour valider l'ouverture de fichiers DOCX et ODT exportés. Aucun composant LibreOffice n'est inclus.
-- **Chromium, Playwright, Python, Node.js** : environnement de développement et de test, non intégré à la distribution.
-- **API du navigateur** : HTML, CSS, JavaScript, Canvas, Web Audio, IndexedDB et autres API natives. Aucun navigateur, codec externe ni police propriétaire redistribué.
-
-Remerciements aux équipes de devkitPro, Luma3DS, Aroma, Tiramisu, Pretendo et à la communauté homebrew. Ces remerciements ne signifient pas que leur code est inclus.
-
-Le visuel DJ privé est exclu de la distribution. Les images et musiques importées restent soumises aux droits de leurs titulaires.
-
-Voir [LICENSE](LICENSE), [LICENSE-MIT.txt](LICENSE-MIT.txt) et les notices amont incluses dans le paquet source préparé.
+- Shield-77 / SHIELD Technologies : projet, identité, conception, fonctionnalités et tests.
+- ChatGPT et OpenAI Codex : assistance au code et à la documentation.
+- SHIELD DJ Lite Web, SHIELD DJ Lite et SHIELD Theme Maker : voir les crédits amont conservés dans upstream/.
+- API du navigateur : HTML, CSS, JavaScript, Canvas, Web Audio, Web Crypto, Web Workers, stockage local, etc. Aucun navigateur ni codec externe embarqué.
+- Remerciements : devkitPro, Luma3DS, Aroma, Tiramisu, Pretendo et la communauté homebrew. Ces remerciements n’impliquent pas une inclusion de leur code.
+- Visuel DJ fourni auparavant exclu de la distribution publique. Import local facultatif ; nouveau visuel vectoriel SHIELD inclus.
+- Sources : https://github.com/Shield-77/Shield-DJ-Lite-Web ; https://github.com/Shield-77/Shield-DJ-Lite ; https://github.com/Shield-77/Shield-Theme-Maker.
+- LibreOffice : outil externe de validation des exports DOCX, ODT, PPTX et ODP ; aucun code ni composant LibreOffice intégré.
+- Exports OOXML et OpenDocument : génération XML/ZIP dans SHIELD ; aucun composant Microsoft Office intégré.
+- Lyrics Studio : code de lecture locale des métadonnées et fichiers de paroles ; aucun morceau ni texte de chanson de test redistribué.

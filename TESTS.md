@@ -1,0 +1,35 @@
+# Validation de SHIELD OS 0.13.5
+
+## Contrôles de publication
+
+- Fichier autonome validé : 555 375 octets. SHA-256 : `91e560baa316e50845271e814477359853511260a8aa3ddb839ce1ef3fc7608b`.
+- Archive source contrôlée (ZIP intègre) ; reconstruction par le script Python identique octet pour octet au HTML distribué. Syntaxe des scripts OS et DJ vérifiée avec Node.
+- Aucun MP3, texte de chanson, illustration DJ privée ni document utilisateur dans la distribution. Aucune nouvelle bibliothèque externe. Cette validation ne constitue pas un audit complet de sécurité ni de licence.
+
+## Validations ciblées des candidates (Chromium)
+
+Tests de développement documentés dans le paquet source de la candidate ; certains parcours utilisent un stockage simulé en raison de la politique du navigateur de test. Les résultats ne garantissent pas la persistance réelle de file://.
+
+- Writer : dessin, déplacement et redimensionnement d'une zone, saisie, Ctrl+A limité à la zone active, désélection, suppression ciblée des zones vides, conservation du reste du document, ouverture des anciens ShieldDoc.
+- Slides : import d'anciens fichiers, édition du titre et des zones, déplacement/redimensionnement, désélection, suppression isolée d'une zone vide, F et Échap, conservation du plein écran OS. Exports PPTX/ODP ouverts dans LibreOffice Impress. PowerPoint n'a pas été testé. DOCX/ODT Writer simplifiés : contenu des zones exporté dans le flux.
+- Profils : refus du mot de passe incorrect et du nom en double, renommage avec ID conservé, changement de mot de passe avec révocation du Boot de confiance, annulation de suppression, sauvegarde chiffrée, suppression limitée au profil sélectionné. Recovery : clé incorrecte refusée, réinitialisation sans perte des brouillons, restauration, rejet d'une sauvegarde altérée. Tests cryptographiques et stockage simulé ; pas un audit complet.
+- Apparence : trois styles, sélection d'accent, couleur personnalisée et relecture des préférences.
+- DJ : anciens presets conservés, nouveau STUDIO conforme aux paramètres LIBRE 0,75 s, naturelle, 100 %, 100 ms ; algorithme de convolution inchangé. Glissement du volume de 25 à 66 %, puis flèches de qualité/pitch sans modification du volume. Focus clavier volontaire conservé.
+- Lyrics Studio : LRC enrichi, LRC homonyme, TXT manuel, USLT/SYLT synthétiques, sauts de lecture, vitesse 2×, pause et masquage, changement de piste sans paroles résiduelles. Lecture d'un MP3 privé : 36 repères dont cinq instrumentaux, transition pendant lecture réelle. Cinq repères les plus longs de chacun des deux MP3 locaux testés aux dimensions 1536 × 960, 1536 × 791 et 1536 × 720, sans troncature au repos ; défilement pour un texte synthétique très long.
+- Bureau : conservation des positions préférées lors du redimensionnement et du retour au plein écran ; déplacement volontaire. Converter : chemins Worker et repli donnant des fichiers PCM identiques dans les tests. Pulse : export du benchmark.
+- Aucune erreur JavaScript observée dans ces parcours ciblés. Ces essais ne couvrent pas tous les usages ni toutes les combinaisons de réglages.
+
+## Observations sur ASUS Chromebook CM1406CM4A
+
+Rapport local de l'utilisateur du 29 novembre 2026 : protocole file:, 1536 × 960 CSS (DPR 1,25), 8 threads, 8 Gio indiqués, mode économie désactivé, animations activées, DJ réduit et Pulse visible.
+
+| Mesure | Résultat |
+|---|---:|
+| Rappels d'animation par seconde | 60,01 |
+| Intervalle moyen | 16,66 ms |
+| Intervalles > 33 ms | 0 / 90 |
+| Writer, nettoyage synthétique de 23 425 caractères | médiane 26,5 ms |
+| Slides, aller-retour JSON de 50 diapositives | médiane 0,2 ms |
+| Tas JS indicatif avant/après | 10 Mo / 10 Mo |
+
+Observation distincte via Chrome pendant la lecture audio : environ 87 Mo pour l'onglet. Observation antérieure 0.13.4 : environ 99 Mo. Conditions non contrôlées : ce n'est pas une mesure comparative de RAM globale, de charge CPU/GPU ou d'autonomie.

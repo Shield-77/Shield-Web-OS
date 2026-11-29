@@ -1,14 +1,10 @@
 # NOTICE — SHIELD OS
+Shield-77 : direction créative, conception et tests. Code assisté par ChatGPT/Codex. Copyright (c) 2026 SHIELD OS contributors (notice MIT existante) ; Copyright (C) 2026 Shield-77 (where applicable) pour DJ.
 
-Copyright (c) 2026 SHIELD OS contributors (notice MIT du noyau).
-Copyright (C) 2026 Shield-77 (where applicable) pour DJ Lite Web.
+DJ Lite Web 1.56 MASTER STUDIO est issu du ZIP fourni, adapté pour le gestionnaire de fenêtres, volume et visibilité de SHIELD OS. Révision du 28/11/2026 : suppression du visuel incorporé, remplacement vectoriel et ajout d’un import local.
 
-SHIELD OS est un environnement web indépendant conçu par Shield-77, avec assistance de ChatGPT et Codex.
+La licence GPL-3.0-only s’applique à l’ensemble distribué, sans retirer les notices MIT ou GPL d’origine. Voir upstream/ pour les fichiers amont intacts.
 
-DJ Lite Web 1.56 MASTER STUDIO a été adapté pour le gestionnaire de fenêtres, le volume et la visibilité de SHIELD OS. Révision du 28/11/2026 : remplacement du visuel incorporé par une illustration vectorielle et ajout de l'import local. Aucun changement de DSP dans cette révision.
+Révision 0.13.3 : actualisation de SHIELD History.
 
-La distribution combinée est sous GPL-3.0-only, avec conservation de la notice MIT du noyau et des notices GPL amont. Les notices originales sont conservées dans le paquet source préparé.
-
-LibreOffice est uniquement un outil de validation externe pour les exports bureautiques ; il n'est pas une dépendance ni un composant intégré. Aucune affiliation officielle avec les projets ou fabricants mentionnés n'est revendiquée.
-
-Le logiciel est fourni sans garantie.
+Révision publique 0.13.5 (29/11/2026) : révisions internes regroupées, éditeurs visuels Writer/Slides, exports PPTX/ODP locaux, Recovery, gestion des profils, apparence, optimisations, nouveau preset de réverbération STUDIO, ancien preset renommé CHAMBRE / PETITE PIÈCE, correctif de focus et lecteur de paroles locales. Algorithmes DSP inchangés. Aucun composant Microsoft Office ou LibreOffice intégré ; aucun fichier audio, paroles musicales ou document privé de test distribué. Les notices de licence existantes sont conservées.
