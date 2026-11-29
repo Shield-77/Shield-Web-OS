@@ -6,6 +6,30 @@
 
 SHIELD OS est un environnement de bureau web gratuit créé par [Shield-77](https://github.com/Shield-77), principalement pour les Chromebook scolaires. Il fonctionne depuis un fichier HTML local, sans installation, serveur, compte externe ni droits administrateur. Ce n'est pas un système d'exploitation natif et il ne contourne pas les restrictions de ChromeOS.
 
+## Pourquoi SHIELD OS existe
+
+Le point de départ n'est pas l'envie de créer un système d'exploitation pour le plaisir. C'est mon expérience avec le Chromebook qui m'a été fourni par la région Île-de-France dans le cadre de ma scolarité.
+
+Je trouve cette initiative utile : donner accès à un ordinateur aux lycéens, y compris à ceux qui n'auraient pas forcément les moyens de s'en acheter un. Et le matériel est loin d'être mauvais : un Kompanio 540, 8 Go de RAM et un bel écran de 1920 × 1200.
+
+Mais sur mon appareil, le Play Store était pratiquement inutilisable, les applications étaient très largement bloquées, Linux était désactivé et je ne pouvais même pas changer le fond d'écran.
+
+Un fond d'écran. Sérieusement.
+
+Le plus gênant, ce n'était pas de ne pas pouvoir installer des jeux. C'était de manquer d'outils pour travailler correctement. L'éditeur de texte à ma disposition ressemblait davantage à un éditeur de code : du texte brut sur fond sombre, sans les fonctions de mise en page, d'illustration et de mise en forme dont j'avais besoin pour un document scolaire. Je ne disposais pas non plus d'un éditeur de diaporamas local adapté à mes besoins.
+
+Je comprends la nécessité de sécuriser un parc informatique scolaire. Mais à mes yeux, des restrictions aussi étendues peuvent finir par limiter l'intérêt pédagogique du matériel distribué. Dans mon cas, Chrome était essentiellement le seul outil que j'utilisais.
+
+Alors, plutôt que de modifier ChromeOS, de désactiver son administration ou de chercher à franchir ses protections, j'ai décidé d'exploiter les fonctionnalités déjà disponibles dans le navigateur.
+
+C'est la véritable raison d'être de SHIELD OS : **apporter les outils qui me manquaient, sans toucher aux restrictions du système hôte.** Un traitement de texte pour rédiger et illustrer mes travaux, un éditeur de diaporamas pour les présentations, un studio audio, un bureau personnalisable à l'intérieur de la page et des utilitaires accessibles hors ligne.
+
+Ce projet indépendant ne prétend pas modifier la configuration du Chromebook ni garantir son autorisation dans tous les établissements. Il fonctionne dans les limites imposées par le navigateur et les règles d'utilisation de l'appareil.
+
+Pourquoi avoir un ordinateur aussi capable pour ne presque rien en faire ?
+
+**Prendre le problème à l'envers.**
+
 ## Téléchargements : SHIELD OS 0.13.4
 
 > Préversion publique expérimentale.
