@@ -13,7 +13,7 @@ SHIELD OS est un environnement de bureau web gratuit créé par [Shield-77](http
 | Fichier | Description |
 | --- | --- |
 | [ShieldOS-0.13.4.html](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.4/ShieldOS-0.13.4.html) | Version autonome (440 459 octets, environ 430 Kio) : télécharger puis ouvrir dans Chrome. |
-| `ShieldOS-0.13.4-source.zip` | Archive source préparée, contenant le HTML, les sources modifiables, le script de construction, les crédits et les licences. Elle reste à joindre à la release. |
+| [Code source (ZIP de main)](https://github.com/Shield-77/Shield-Web-OS/archive/refs/heads/main.zip) | Archive GitHub contenant le HTML, les sources modifiables, le script de construction, les crédits et les licences. |
 
 [Voir toutes les releases](https://github.com/Shield-77/Shield-Web-OS/releases)
 
@@ -70,7 +70,7 @@ ASUS Chromebook CM1406CM4A, MediaTek Kompanio 540, Mali-G57 MC2, 8 Go de RAM, é
 
 ## Sources et construction
 
-Le paquet source préparé contient `src/ShieldOS.template.html`, `src/dj.html` et `build.py`. Après extraction de l'archive source, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`. Python n'est pas nécessaire pour utiliser le HTML final.
+Le dépôt contient `src/ShieldOS.template.html`, `src/dj.html` et `build.py`. Après extraction de l'archive source, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`. Python n'est pas nécessaire pour utiliser le HTML final.
 
 ## Crédits et licences
 

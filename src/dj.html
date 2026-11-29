@@ -1,0 +1,1301 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+SHIELD DJ Lite Web. Copyright (C) 2026 Shield-77 (where applicable). Project design and testing: Shield-77. Web code generated with assistance from ChatGPT (OpenAI).
+Audio engine built from the concepts and behavior of Shield-77's own projects: Shield DJ Lite (audio effects and UX) and Shield Theme Maker (adapted Q16 PCM16 resampling). Browser-specific implementation; not a native 3DS binary or decoder port. Both upstream projects use GPLv3.
+Modified 2026-11-27: Buffer Shatter, five-band ROCK EQ, corrupt-file recovery, fullscreen, smart search and seven-band ROCK STUDIO EQ, optimized stereo reverb, fine linked pitch, independent 1–20 kHz quality, adaptive granular glitch and a virtual scrolling library, corrected row order and alignment, native stereo focus, exact compact pitch display and three-band bass shaping.
+SHIELD OS distribution preparation 2026-11-28: replaced embedded fallback artwork with original vector placeholder and added optional local artwork import.
+Modified 2026-11-27 (1.35): fail-open audio graph recovery, fallback buffer priming and reverb resource cleanup. DSP curves and effect algorithms unchanged.
+Modified 2026-11-27 (1.36): remove Digital Crush processor and controls; keep RESET FX; 0.025x keyboard/button pitch increments with 0.001x slider resolution.
+Modified 2026-11-27 (1.37): bounded adaptive Rock Studio calibration and independent free room controls.
+Modified 2026-11-27 (1.38): local cover art, spectrum, shake and vinyl visual modes.
+Modified 2026-11-27 (1.39): transient-driven SHAKE visual motion with adaptive bass reference and damped rebound.
+Modified 2026-11-27 (1.40): larger vinyl artwork, optional expanded deck and slower pitch-linked rotation.
+Modified 2026-11-27 (1.41): refine SHAKE onset spacing and transient response against local live audio measurements.
+Modified 2026-11-27 (1.42): low-latency shake analysis, short-window two-frame onset comparison, tests with native bass and static rock filters.
+Modified 2026-11-27 (1.43): STUDIO ROOM preset matching user-selected LIBRE settings; preserves independent EQ and bass controls.
+Modified 2026-11-28 (1.44): ADAPTIVE STUDIO, nine-band analysis, seven-band bounded EQ, track memory and adjustable intensity.
+Modified 2026-11-28 (1.45): rock-biased automatic preset selection.
+Modified 2026-11-28 (1.46): automatic profile and intensity, stereo spectral/temporal analysis, custom curve optimization and original bypass.
+Modified 2026-11-28 (1.47): stereo sampled peak/RMS compensation and expanded seven-band presets.
+Modified 2026-11-28 (1.48): reference variants, band-integrated EQ model, continuous density guard, explicit mono upmix and reduced redundant response scans.
+See LICENSE and CREDITS.md distributed with the source. No warranty.
+-->
+<!-- Full GNU GPL v3 license for standalone distribution:
+                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+the GNU General Public License is intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.  We, the Free Software Foundation, use the
+GNU General Public License for most of our software; it applies also to
+any other work released this way by its authors.  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights.  Therefore, you have
+certain responsibilities if you distribute copies of the software, or if
+you modify it: responsibilities to respect the freedom of others.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received.  You must make sure that they, too, receive
+or can get the source code.  And you must show them these terms so they
+know their rights.
+
+  Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+  For the developers' and authors' protection, the GPL clearly explains
+that there is no warranty for this free software.  For both users' and
+authors' sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+  Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the manufacturer
+can do so.  This is fundamentally incompatible with the aim of
+protecting users' freedom to change the software.  The systematic
+pattern of such abuse occurs in the area of products for individuals to
+use, which is precisely where it is most unacceptable.  Therefore, we
+have designed this version of the GPL to prohibit the practice for those
+products.  If such problems arise substantially in other domains, we
+stand ready to extend this provision to those domains in future versions
+of the GPL, as needed to protect the freedom of users.
+
+  Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish to
+avoid the special danger that patents applied to a free program could
+make it effectively proprietary.  To prevent this, the GPL assures that
+patents cannot be used to render the program non-free.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  "This License" refers to version 3 of the GNU General Public License.
+
+  "Copyright" also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  "The Program" refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as "you".  "Licensees" and
+"recipients" may be individuals or organizations.
+
+  To "modify" a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a "modified version" of the
+earlier work or a work "based on" the earlier work.
+
+  A "covered work" means either the unmodified Program or a work based
+on the Program.
+
+  To "propagate" a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To "convey" a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays "Appropriate Legal Notices"
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The "source code" for a work means the preferred form of the work
+for making modifications to it.  "Object code" means any non-source
+form of a work.
+
+  A "Standard Interface" means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The "System Libraries" of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+"Major Component", in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The "Corresponding Source" for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work's
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work's
+users, your or third parties' legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program's source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    "keep intact all notices".
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+"aggregate" if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation's users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A "User Product" is either (1) a "consumer product", which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, "normally used" refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  "Installation Information" for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  "Additional permissions" are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered "further
+restrictions" within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An "entity transaction" is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party's predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A "contributor" is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor's "contributor version".
+
+  A contributor's "essential patent claims" are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, "control" includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor's essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a "patent license" is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To "grant" such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  "Knowingly relying" means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient's use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is "discriminatory" if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others' Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Use with the GNU Affero General Public License.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU General
+Public License "or any later version" applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU General Public License can be used, that proxy's
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the "copyright" line and a pointer to where the full notice is found.
+
+    <one line to give the program's name and a brief idea of what it does.>
+    Copyright (C) <year>  <name of author>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+    <program>  Copyright (C) <year>  <name of author>
+    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate
+parts of the General Public License.  Of course, your program's commands
+might be different; for a GUI interface, you would use an "about box".
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a "copyright disclaimer" for the program, if necessary.
+For more information on this, and how to apply and follow the GNU GPL, see
+<https://www.gnu.org/licenses/>.
+
+  The GNU General Public License does not permit incorporating your program
+into proprietary programs.  If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications with
+the library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.  But first, please read
+<https://www.gnu.org/licenses/why-not-lgpl.html>.
+
+-->
+<!-- 1.49: playback lifecycle and import/seek race fixes, mathematically equivalent adaptive optimizer. -->
+<!-- 1.50: exact-response AUTO refinement, adaptive EXTERIEUR, robust analysis and fail-open recovery. -->
+<!-- 1.53: perceptible concert early field, calibrated wet energy, short bass-filtered tail. -->
+<!-- 1.56: adaptive analysis in one bounded Web Worker; identical solver and room impulses. -->
+<!-- 1.55: CONCERT LIVE matches user LIBRE preset (100%, 1.25 s, natural, 60 ms), including impulse seed and output gain. -->
+<!-- 1.54: BACKROOMS exact LIBRE preset; serialized long convolution changes; idle worklet disconnected. -->
+<!-- 1.52: short stereo concert spatial stage, bounded ambience, dry fallback. -->
+<!-- 1.51: exact objective across all AUTO candidates; bounded multi-start search and independent profile display hysteresis; true-stereo concert hall impulse. -->
+<!-- 1.48 MASTER STUDIO: long-term spectral memory, masked-band guards, stereo sampled peak/RMS measurement, seven-band manual studio presets. -->
+<html lang="fr"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline'; img-src blob: data:; media-src blob: data:; worker-src blob:; connect-src blob: data:; font-src data:; object-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>SHIELD DJ Lite | Web 1.56 MASTER STUDIO</title>
+<style>
+:root{color-scheme:dark;--bg:#090c12;--panel:#10151d;--line:#283c50;--cyan:#76d7f5;--yellow:#f0d47a;--green:#92dca4;--muted:#99a9b9;--fg:#e4e9ef}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospace,Consolas,'Liberation Mono',monospace}main{max-width:1180px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 15px;gap:12px}h1{font-size:21px;letter-spacing:1px;color:var(--cyan);margin:0}small,.muted{color:var(--muted);font-size:12px}.status{color:var(--green)}.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.panel{background:var(--panel);border:1px solid var(--line);padding:17px;min-width:0}h2{font-size:14px;color:var(--cyan);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);letter-spacing:1px}h3{font-size:12px;color:var(--yellow);margin:14px 0 7px;letter-spacing:.8px}button,input,select{font:inherit}button,select,input[type=search]{background:#141e2a;color:var(--fg);border:1px solid #3a526a;border-radius:3px;padding:8px 10px}button{cursor:pointer}button:hover,button:focus-visible{border-color:var(--cyan);color:var(--cyan)}button[aria-pressed=true]{color:var(--green);border-color:#527f67;background:#15271f}button:disabled{opacity:.42;cursor:default}button.primary{color:#081319;background:var(--cyan);border-color:var(--cyan);font-weight:bold}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}input[type=range]{width:100%;margin:7px 0;accent-color:var(--cyan);cursor:pointer}input[type=search]{width:100%;min-width:0}label{display:block;color:var(--muted);font-size:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.value{color:var(--yellow);font-variant-numeric:tabular-nums}.track{font-size:20px;color:var(--fg);overflow-wrap:anywhere;min-height:58px;margin:6px 0}.path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}.controls button{flex:1;min-width:64px}.effect{margin:11px 0}.effect label{display:flex;justify-content:space-between}.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.settings select{width:100%}.list{height:320px;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line);margin-top:10px}.song{display:flex;width:100%;gap:10px;text-align:left;background:transparent;border:0;border-bottom:1px solid #202c38;border-radius:0;padding:9px 5px;align-items:center}.song span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song.active{color:var(--yellow);background:#253043}.song .num{color:var(--muted);width:35px;flex-shrink:0}.foot{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:6px}.notice{padding:9px 0;color:var(--muted);min-height:42px;overflow-wrap:anywhere}.error{color:#f2a09a}.drop{border:1px dashed #3a526a;padding:14px;text-align:center;color:var(--muted);margin:12px 0}.drop.over{border-color:var(--cyan);color:var(--cyan)}footer{border-top:1px solid var(--line);padding:12px 0;margin-top:14px;color:var(--muted);font-size:12px}audio{display:none} @media(max-width:770px){main{padding:12px}.layout{grid-template-columns:1fr}h1{font-size:17px}.list{height:270px}} @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Desktop studio: library alone scrolls. Preserve every control and the Lite console look. */
+@media (min-width:1000px) and (min-height:570px){
+html,body{height:100%;overflow:hidden}body{font-size:13px;line-height:1.35}main{height:100dvh;max-width:1800px;padding:12px;display:flex;flex-direction:column;gap:10px}header{flex:none;padding:0 0 9px}h1{font-size:19px}.layout{flex:1;min-height:0;margin:0;gap:10px;grid-template-columns:minmax(240px,.88fr) minmax(275px,1fr) minmax(300px,1.35fr)}.panel{padding:12px;min-height:0;display:flex;flex-direction:column;gap:4px}h2{margin:0 0 6px;padding-bottom:7px}h3{margin:8px 0 3px}button,select,input[type=search]{padding:6px 8px}.row{gap:5px}.controls button{min-width:50px}.track{min-height:0;font-size:17px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.notice{min-height:0;padding:5px 0}.effect{margin:4px 0}input[type=range]{margin:4px 0}.settings{gap:5px 9px}.settings select{min-width:0}.drop{padding:7px;margin:4px 0}.library .list{height:auto;flex:1;min-height:70px;margin-top:3px}.foot{margin-top:3px}.song{padding:7px 4px}.library #notice{max-height:2.8em;overflow:hidden}.library #search{flex:none}.library .row,.library h2,.library .foot,.library>small{flex:none}.library h3{margin:4px 0 0}footer{margin:0;padding:6px 0 0;flex:none}.effects #quality{flex:1;min-width:0}.effects small{font-size:11px}.player .notice{font-size:12px}.player small{line-height:1.4}.player .row.controls{flex-wrap:nowrap}.player .row.controls button{font-size:11px}.player .row.controls button:first-child,.player .row.controls button:last-child{flex:.75}.player #play{min-width:72px}
+}
+@media (min-width:1000px) and (min-height:570px) and (max-height:690px){main{gap:6px;padding:8px}.panel{padding:8px;gap:2px}h2{padding-bottom:4px;margin-bottom:3px}.effect{margin:2px 0}.settings{gap:3px 8px}button,select,input[type=search]{padding:4px 6px}input[type=range]{margin:2px 0}.drop{padding:4px;margin:2px 0}footer{font-size:10px}.effects small{font-size:10px}.effects label{font-size:11px}}
+@media (min-width:1000px) and (min-height:570px) and (max-height:620px){.effects{gap:0}.effects small{line-height:1.15}.effects input[type=range]{margin:0}.effects .effect{margin:1px 0}.effects .settings{gap:1px 6px}.effects button,.effects select{padding:3px 5px}.effects #fxStatus{font-size:9px}.effects h2{margin-bottom:1px}.effects #reverbInfo,.effects #qualityInfo{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:999px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}.library{grid-column:1/-1}.list{height:340px}}@media(max-width:650px){.layout{grid-template-columns:1fr}.library{grid-column:auto}}
+@media (min-width:1000px) and (max-height:690px){.player{gap:2px}.player h3{margin:4px 0 1px}.player .notice{font-size:11px;padding:1px 0}.player small{font-size:10px;line-height:1.2}.player .row[style]{margin-top:3px!important}.player .effect{margin:0}.player .track{font-size:15px;margin:2px 0}.player button,.player select{padding:4px 5px}.player #remixInfo{min-height:0}.player #remixAmount{margin:0}}
+.library .list{position:relative;overflow-y:auto;overflow-x:hidden;overflow-anchor:none;scrollbar-gutter:stable;direction:ltr;display:block}.library #listTop,.library #listBottom{display:block;width:1px;pointer-events:none;flex:none}.library #listRows{display:block;width:100%;margin:0;padding:0}.library .song{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:19px 14px;column-gap:7px;row-gap:0;height:44px;min-height:44px;max-height:44px;padding:5px 6px;overflow:hidden;text-align:left;align-items:center;direction:ltr;box-sizing:border-box}.library .song .num{grid-row:1/3;grid-column:1;width:auto;text-align:center}.library .song .songName{grid-column:2;grid-row:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:19px}.library .song small{grid-column:2;grid-row:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:14px}.library .song:focus-visible{outline-offset:-2px}.library .emptyList{padding:10px;color:var(--muted)}.library #locateTrack{font-size:11px;padding:4px 6px}
+#speedVal{display:inline-block;min-width:7ch;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#speedVal[data-original=true]{color:var(--green)}
+.freeRoomGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.freeRoomGrid select{width:100%;min-width:0;padding:3px 2px;font-size:11px}#freeRoom[hidden],#longRow[hidden]{display:none!important}
+#visualStudio{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden;margin-top:3px}.visualBar{flex-wrap:nowrap;flex:none}.visualBar h3{margin:0}.visualBar select{padding:3px 5px;font-size:11px}#visualStage{position:relative;overflow:hidden;height:220px;min-height:0;background:radial-gradient(ellipse at center,#15304b,#080d16);border:1px solid var(--line);isolation:isolate}#visualArt{position:absolute;inset:0;display:grid;place-items:center;transform-origin:center}#albumArt{width:100%;height:100%;object-fit:contain;display:block;min-height:0;min-width:0}#visualCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#visualStage:not([data-mode="spectrum"]) canvas{display:none}#visualStage[data-mode="shake"] #visualArt{inset:13%;will-change:transform}#visualStage[data-mode="vinyl"] #visualArt{inset:auto;width:min(98cqh,98cqw);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111a24 0 1px,#05080d 2px 4px,#182533 5px 6px);border:1px solid #496379;box-shadow:0 0 15px #0008;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}#visualStage[data-mode="vinyl"] #albumArt{width:78%;height:78%;border-radius:50%;object-fit:contain;background:#08121f}#visualStage[data-mode="vinyl"] #albumArt[data-fallback="true"]{border-radius:0;width:72%;height:46%;background:transparent}#visualStage[data-mode="vinyl"] #visualArt:after{content:"";position:absolute;width:3%;height:3%;border-radius:50%;background:#c2d6e5;box-shadow:0 0 0 2px #07111a}#visualStage{container-type:size}#visualInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}@media(min-width:1000px) and (min-height:570px){#visualStudio{flex:1;min-height:0}#visualStage{height:auto;flex:1;min-height:0}}@media(min-width:1000px) and (max-height:690px){#visualStudio{gap:2px;margin-top:0}}@media(prefers-reduced-motion:reduce){#visualArt{transform:none!important}#visualStage[data-mode="vinyl"] #visualArt{transform:translate(-50%,-50%)!important}}
+#vinylExpand{display:none;position:absolute;z-index:2;right:4px;top:4px;font-size:10px;padding:3px 6px;background:#0b1524dd}#visualStage[data-mode="vinyl"] #vinylExpand{display:block}#visualStage[data-mode="vinyl"][data-expanded="true"]{position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,82dvh);height:min(88vw,82dvh);max-width:none;box-shadow:0 0 0 100vmax #000a;border:1px solid var(--cyan)}
+.autoLabel{display:flex;align-items:center;gap:3px;min-width:0}
+</style></head><body><main>
+<header><div><h1>SHIELD DJ LITE <span style="color:var(--muted);font-size:12px">WEB / 1.56 MASTER STUDIO</span></h1><small>SHIELD-77 · Moteur audio local · Edition Chrome</small></div><div style="text-align:right"><div id="engine" class="status">AUDIO SYSTEME</div><small>OFFLINE / LITE</small> <button id="fullscreen" type="button" title="F : plein écran" aria-pressed="false" style="padding:3px 6px;font-size:11px">[F] PLEIN ECRAN</button></div></header>
+<div class="layout"><section class="panel player" aria-label="Lecteur"><h2>LECTURE // MOTEUR AUDIO</h2><div class="row spread"><span id="state" class="status">A L'ARRET</span><small id="counter">0 / 0</small></div><div class="track" id="track" aria-live="polite">Aucun morceau</div><div class="path" id="path">Sélectionne ton dossier Music.</div><div class="row spread" style="margin-top:13px"><span id="elapsed">00:00</span><span id="duration" class="muted">00:00</span></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture" disabled><div class="row controls"><button id="prev" title="Piste précédente (U)">|&lt; PREV</button><button id="play" class="primary">LECTURE</button><button id="stop">STOP</button><button id="next" title="Piste suivante (O)">NEXT &gt;|</button></div><div class="row" style="margin-top:10px"><button id="shuffle" aria-pressed="true">SHUFFLE ON</button><button id="repeat" aria-pressed="false">REPETITION OFF</button></div><h3>SORTIE AUDIO // SYSTEME</h3><div class="notice">Sortie audio système. Aucun verrou jack.</div><small>Casque débranché : risque de basculement sur les haut-parleurs.</small><h3>GLITCH LAB // EFFETS LIVE</h3><div class="row"><select id="remix" aria-label="Effet créatif" style="flex:1;min-width:0"><option value="0">OFF</option><option value="1">ADAPTIVE GLITCH</option><option value="2">TAPE WOBBLE</option><option value="3">GHOST ECHO</option><option value="4">ROBOT</option><option value="5">REVERSE GRAINS</option><option value="6">BUFFER SHATTER</option></select></div><div class="effect"><label for="remixAmount">Intensité <span class="value" id="remixVal">55%</span></label><input id="remixAmount" type="range" min="0" max="100" value="55"></div><small id="remixInfo">OFF · G : Glitch · H : Shatter</small><h3>COMMANDES</h3><small>Espace : Pause · U/O : Pistes · ←/→ : Pitch ±0,025× · ↑/↓ : Qualité · G : Glitch · H : Shatter · F : Plein écran · S : Shuffle · X : Répéter · B : Stop</small></section><section class="panel effects" aria-label="Effets"><h2>REGLAGES // REMIX</h2><div class="effect"><label for="speed">Pitch + vitesse <span class="value" id="speedVal" data-original="true">1.000×</span></label><input id="speed" type="range" min="0.25" max="2" step="0.001" value="1"><div class="row spread"><small>0.250×</small><button id="pitchMinus" aria-label="Diminuer pitch" title="−0,025×">−</button><button id="speedReset" title="Revenir exactement à la vitesse originale" aria-pressed="true">1.000×</button><button id="pitchPlus" aria-label="Augmenter pitch" title="+0,025×">+</button><small>2.000×</small></div></div><div class="effect"><label for="quality">Qualité / fréquence <span id="qualityVal" class="value">ORIGINALE</span></label><div class="row"><button id="qualityUp" title="Flèche haut : qualité supérieure">↑</button><select id="quality" aria-label="Profil de fréquence"><option value="0">ORIGINAL</option><option value="1">20 kHz</option><option value="2">19 kHz</option><option value="3">18 kHz</option><option value="4">17 kHz</option><option value="5">16 kHz</option><option value="6">15 kHz</option><option value="7">14 kHz</option><option value="8">13 kHz</option><option value="9">12 kHz</option><option value="10">11 kHz</option><option value="11">10 kHz</option><option value="12">9 kHz</option><option value="13">8 kHz</option><option value="14">7 kHz</option><option value="15">6 kHz</option><option value="16">5 kHz</option><option value="17">4 kHz</option><option value="18">3 kHz</option><option value="19">2 kHz</option><option value="20">1 kHz</option></select><button id="qualityDown" title="Flèche bas : qualité inférieure">↓</button></div><small id="qualityInfo">1–20 kHz · indépendant du pitch et des glitchs · ORIGINAL = bypass</small></div><div class="effect"><label for="volume">Volume <span class="value" id="volumeVal">25%</span></label><input id="volume" type="range" min="0" max="100" value="25"></div><div class="settings"><div><label for="bass" title="Graves, impact et réduction des bas-médiums · marge anti-saturation">BASS STUDIO</label><select id="bass"><option value="0">OFF</option><option value="6">PUNCH</option><option value="9">DEEP BASS</option><option value="16">ROCK DRIVE</option><option value="22">DEEP + PUNCH</option></select></div><div><div class="autoLabel"><label for="eq" title="Voice / Instrument : estimation stéréo, pas de séparation IA">Filtre audio</label></div><select id="eq"><option value="0">AUCUN</option><option value="1">ROCK STUDIO</option><option value="2">POP STUDIO</option><option value="9">POP ROCK STUDIO</option><option value="10">AUTO</option><option value="3">JAZZ</option><option value="4">CLAIR</option><option value="5">EXTERIEUR</option><option value="6">CLASSIQUE</option><option value="11">ELECTRO STUDIO</option><option value="12">ACOUSTIQUE</option><option value="13">DOUX</option><option value="7">VOICE ONLY (APPROX.)</option><option value="8">INSTRUMENT ONLY (APPROX.)</option></select></div><div><label for="boost">Boost son</label><select id="boost"><option value="1">OFF</option><option value="2">200%</option><option value="3">300%</option><option value="5">500%</option></select></div><div><label for="reverb">Reverb</label><select id="reverb"><option value="0">NON</option><option value="6">STUDIO ROOM</option><option value="7">BACKROOMS</option><option value="1">CONCERT</option><option value="5">CONCERT LIVE</option><option value="2">CATHEDRALE</option><option value="3">EXTRA</option><option value="4">LIBRE</option></select></div></div><div class="effect"><div id="freeRoom" hidden><label for="wet">Mix LIBRE <span id="wetVal" class="value">50%</span></label><input id="wet" type="range" min="0" max="100" value="50"><div class="freeRoomGrid"><div><label for="roomSeconds">Durée</label><select id="roomSeconds"><option value="0.3">0.30 s</option><option value="0.75">0.75 s</option><option value="1.25">1.25 s</option><option value="1.78">1.78 s</option><option value="2.4">2.40 s</option><option value="3.5">3.50 s</option><option value="5">5.00 s</option></select></div><div><label for="roomTone">Couleur</label><select id="roomTone"><option value="0">SOMBRE</option><option value="1">NATUREL</option><option value="2">BRILLANT</option></select></div><div><label for="roomPre">Pré-délai</label><select id="roomPre"><option value="0">0 ms</option><option value="18">18 ms</option><option value="35">35 ms</option><option value="60">60 ms</option><option value="100">100 ms</option></select></div></div></div><label id="longRow"><input id="long" type="checkbox"> Reverb prolongee</label><small id="reverbInfo">OFF · Aucun calcul de convolution actif</small></div><div class="row spread"><small id="fxStatus">Effets natifs Web Audio · protection dynamique</small><button id="reset">RESET FX</button></div><div id="visualStudio"><div class="row spread visualBar"><h3>VISUAL STUDIO</h3><button id="localArtwork" type="button" title="Choisir une illustration locale (non distribuée)">IMAGE</button><input id="localArtworkInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><select id="visualMode" aria-label="Mode visuel"><option value="spectrum">SPECTRUM</option><option value="shake">SHAKE</option><option value="vinyl">VINYL</option><option value="static">STATIC</option></select></div><div id="visualStage" data-mode="spectrum"><div id="visualArt"><img id="albumArt" data-fallback="true" alt="Logo SHIELD DJ Lite" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20320%22%3E%3Crect%20width%3D%22640%22%20height%3D%22320%22%20fill%3D%22%23091927%22%2F%3E%3Cg%20fill%3D%22%2376e5fa%22%20transform%3D%22translate%28270%2032%29%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M50%200%2096%2020%2092%2075Q86%2097%2050%20120%2014%2097%208%2075L4%2020ZM50%2013%2017%2028%2020%2072Q24%2091%2050%20106%2076%2091%2080%2072L83%2028Z%22%2F%3E%3Cpath%20d%3D%22m50%2027%2023%2010-2%2015-24%2013v25L34%2079l-3-22%2028-15-8-4-22%2010%202-10z%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%22320%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23b4eaf8%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%20letter-spacing%3D%226%22%3ESHIELD%20DJ%3C%2Ftext%3E%3Ctext%20x%3D%22320%22%20y%3D%22237%22%20text-anchor%3D%22middle%22%20fill%3D%22%2379a6bc%22%20font-family%3D%22sans-serif%22%20font-size%3D%2218%22%20letter-spacing%3D%225%22%3ELITE%20WEB%3C%2Ftext%3E%3C%2Fsvg%3E"></div><canvas id="visualCanvas" width="640" height="260" aria-hidden="true"></canvas><button id="vinylExpand" type="button" aria-pressed="false" title="Agrandir ou réduire le disque">AGRANDIR</button></div><small id="visualInfo">SHIELD · pochette de secours</small></div></section>
+<section class="panel library" aria-label="Bibliothèque"><h2>BIBLIOTHEQUE // MUSIC</h2><div class="row"><button id="folder" class="primary">OUVRIR DOSSIER</button><button id="files">FICHIERS</button><input id="folderInput" type="file" webkitdirectory multiple hidden><input id="fileInput" type="file" accept="audio/*,.mp3,.ogg,.oga,.wav,.flac,.m4a,.aac,.opus,.webm,image/jpeg,image/png,image/webp" multiple hidden></div><div class="drop" id="drop">Dépose des fichiers audio ici, ou ouvre ton dossier complet.<br><small>Les sous-dossiers sont inclus.</small></div><div class="row spread"><span class="status" id="total">0 fichier audio</span><small id="cycle">Shuffle : 0 / 0</small></div><div class="notice" id="notice" role="status">Les fichiers restent sur ton PC. Aucun envoi réseau.</div><input id="search" type="search" placeholder="Mots, fragments, fautes de frappe…" aria-label="Rechercher une musique"><div class="row" style="margin:8px 0"><label for="sort">Trier :</label><select id="sort" aria-label="Trier les résultats"><option value="recent">PLUS RECENTES</option><option value="old">PLUS ANCIENNES</option><option value="name">TITRE A-Z</option></select><small id="matchCount" aria-live="polite"></small></div><small>Recherche souple · tri par date indépendant du shuffle.</small><div id="list" class="list" aria-label="Pistes · liste défilante" tabindex="0"><div id="listTop" aria-hidden="true"></div><div id="listRows"></div><div id="listBottom" aria-hidden="true"></div></div><div class="foot"><small id="listRange">0 piste</small><button id="locateTrack" type="button" disabled>PISTE ACTUELLE</button></div><h3>DIAGNOSTIC</h3><div class="row"><button id="report">EXPORTER RAPPORT</button><button id="bench" title="Test local silencieux, lecture en pause">TEST PERF</button><small id="diag">0 erreurs</small></div></section></div><footer>SHIELD DJ LITE WEB · MP3 / OGG / WAV / FLAC · OFFLINE · Réouvrir le dossier après fermeture du navigateur.</footer><audio id="audio" preload="metadata" muted></audio></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), audio=$('audio');
+const prefsKey='__SHIELD_DJ_PREFS__'; const defaults={speed:1,volume:25,bass:0,eq:0,boost:1,reverb:0,wet:50,long:false,roomSeconds:1.78,roomTone:1,roomPre:18,quality:0,qualitySchema:2,remix:0,remixAmount:55,shuffle:true,repeat:false,sort:"recent",visualMode:"spectrum"};
+let p={...defaults};try{const q=JSON.parse(localStorage.getItem(prefsKey)||'{}');for(const k of Object.keys(defaults))if(typeof q[k]===typeof defaults[k]&&(typeof q[k]!=='number'||Number.isFinite(q[k])))p[k]=q[k];if(q.qualitySchema!==2)p.quality=0;p.qualitySchema=2;}catch{}
+function bound(x,a,b){return Math.min(b,Math.max(a,x))}p.speed=normalizePitch(p.speed);p.volume=bound(p.volume,0,100);p.wet=bound(p.wet,0,100);p.remixAmount=bound(p.remixAmount,0,100);if(![0,1,2,3,4,5,6].includes(p.remix))p.remix=0;for(const [k,allowed] of Object.entries({bass:[0,6,9,16,22],eq:[0,1,2,3,4,5,6,7,8,9,10,11,12,13],boost:[1,2,3,5],reverb:[0,1,2,3,4,5,6,7],roomSeconds:[.3,.75,1.25,1.78,2.4,3.5,5],roomTone:[0,1,2],roomPre:[0,18,35,60,100],quality:Array.from({length:21},(_,i)=>i)}))if(!allowed.includes(p[k]))p[k]=defaults[k];
+if(!["recent","old","name"].includes(p.sort))p.sort="recent";if(!["spectrum","shake","vinyl","static"].includes(p.visualMode))p.visualMode="spectrum";
+let tracks=[],order=[],cursor=-1,history=[],historyPos=-1,current=-1,url=null,filtered=[],loadId=0,failed=new Set(),stopped=true,ctx=null,graph=null,workletPending=null,reverbTimer=null,saveTimer=null,seekDragging=false;
+const metrics={errors:0,started:0,ended:0,waiting:0,stalled:0,files:0,importMs:0,peakQueuedUrls:0,worklet:'non initialisé',sampleRate:null};
+let playAttempt=0,playWanted=false,lastFailure=-1,pendingPlay=0,importGeneration=0;
+function silence(){stopVisual();stopAuto();playWanted=false;pendingPlay=0;++playAttempt;if(graph?.gate){graph.gate.gain.cancelScheduledValues(ctx.currentTime);graph.gate.gain.setValueAtTime(0,ctx.currentTime)}audio.muted=true;audio.pause();}
+const formats=/\.(mp3|ogg|oga|wav|flac|m4a|aac|opus|webm|mp4|aif|aiff)$/i;
+const songHeight=44,listOverscan=6, collator=new Intl.Collator('fr',{numeric:true,sensitivity:'base'});
+function flushPrefs(){clearTimeout(saveTimer);saveTimer=null;try{localStorage.setItem(prefsKey,JSON.stringify(p))}catch{}}function save(){clearTimeout(saveTimer);saveTimer=setTimeout(flushPrefs,220)}
+function notice(t,bad=false){$('notice').textContent=t;$('notice').classList.toggle('error',bad)}
+function shuffleArray(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rebuildOrder(anchor=-1){order=tracks.map((_,i)=>i);if(p.shuffle){shuffleArray(order);if(anchor>=0){const j=order.indexOf(anchor);if(j>=0){order.splice(j,1);order.unshift(anchor)}}}cursor=anchor>=0?order.indexOf(anchor):-1;updateCycle()}
+function updateCycle(){$('cycle').textContent=(p.shuffle?'Shuffle':'Ordre')+' : '+Math.max(0,cursor+1)+' / '+order.length;$('counter').textContent=current>=0?`${current+1} / ${tracks.length}`:`0 / ${tracks.length}`}
+function getNext(){if(!order.length)return -1;if(cursor+1>=order.length){const last=current;rebuildOrder();if(p.shuffle&&order.length>1&&order[0]===last)[order[0],order[1]]=[order[1],order[0]]}return order[++cursor]}
+function importFiles(files){++importGeneration;const t=performance.now();stop(true);indexCoverFiles(files);tracks=Array.from(files).filter(f=>formats.test(f.name)||f.type.startsWith('audio/')).map(f=>({file:f,name:f.name,path:f.webkitRelativePath||f.name,modified:Number.isFinite(f.lastModified)&&f.lastModified>0?f.lastModified:0})).sort((a,b)=>collator.compare(a.path,b.path));current=-1;history=[];historyPos=-1;failed.clear();sortedLibrary.clear();$('search').value='';$('list').scrollTop=0;rebuildOrder();filterList();metrics.files=tracks.length;metrics.importMs=performance.now()-t;$('total').textContent=`${tracks.length} fichier${tracks.length===1?'':'s'} audio`;notice(tracks.length?`${tracks.length} pistes importées. ${p.shuffle?'Shuffle prêt, sans répétition avant la fin du cycle.':'Lecture dans l’ordre.'}`:'Aucun fichier audio compatible trouvé.',!tracks.length);updateTrack();if(tracks.length){startNext(false);notice(`${tracks.length} pistes importées. Vérifie la sortie système puis clique sur LECTURE.`)}}
+// SMART SEARCH: normalized local index, order-independent words, bounded typo matching.
+function searchNormalize(s){return String(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+function searchIndex(path){const normalized=searchNormalize(path);return {normalized,compact:normalized.replace(/ /g,''),words:normalized.split(' ').filter(Boolean)}}
+function searchDistance(a,b,limit){if(Math.abs(a.length-b.length)>limit)return limit+1;let prev=Array.from({length:b.length+1},(_,i)=>i),older=null;for(let i=1;i<=a.length;i++){const cur=[i];let min=i;for(let j=1;j<=b.length;j++){let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,older[j-2]+1);cur[j]=v;min=Math.min(min,v)}if(min>limit)return limit+1;older=prev;prev=cur}return prev[b.length]}
+function searchQuery(value){const normalized=searchNormalize(value);return {tokens:[...new Set(normalized.split(' ').filter(Boolean))],compact:normalized.replace(/ /g,'')}}
+function searchMatch(index,q){if(!q.tokens.length||index.compact.includes(q.compact))return true;return q.tokens.every(t=>{if(index.normalized.includes(t))return true;if(t.length<5||t.length>48||/^\d+$/.test(t))return false;const limit=t.length>=8?2:1;return index.words.some(w=>{if(w.length<4||w.length>50||/^\d+$/.test(w))return false;return searchDistance(t,w,limit)<=limit||(w.length>t.length&&searchDistance(t,w.slice(0,t.length),limit)<=limit)})})}
+const sortedLibrary=new Map();
+function libraryOrder(sort){if(sortedLibrary.has(sort))return sortedLibrary.get(sort);const byName=(i,j)=>collator.compare(tracks[i].name,tracks[j].name)||collator.compare(tracks[i].path,tracks[j].path)||i-j;const result=tracks.map((_,i)=>i).sort((i,j)=>{if(sort==='name')return byName(i,j);const a=tracks[i].modified,b=tracks[j].modified;if(!a!==!b)return a?-1:1;return (sort==='recent'?b-a:a-b)||byName(i,j)});sortedLibrary.set(sort,result);return result}
+function filterList(){clearTimeout(searchTimer);searchTimer=null;const q=searchQuery($('search').value),ordered=libraryOrder(p.sort);filtered=q.tokens.length?ordered.filter(i=>searchMatch(tracks[i].searchIndex||(tracks[i].searchIndex=searchIndex(tracks[i].path)),q)):ordered;filteredPositions=new Map(filtered.map((id,i)=>[id,i]));$('matchCount').textContent=filtered.length+' / '+tracks.length;$('list').scrollTop=0;renderList(true)}
+// Keep only the visible rows plus a small overscan in the DOM.
+function visibleWindow(count,scrollTop,height){const first=Math.min(count,Math.max(0,Math.floor(scrollTop/songHeight))),last=Math.min(count,Math.max(first,Math.ceil((scrollTop+Math.max(songHeight,height))/songHeight)));return {first,last,start:Math.max(0,first-listOverscan),end:Math.min(count,last+listOverscan)}}
+let renderedStart=-1,renderedEnd=-1,renderedCurrent=-2,listFrame=0,searchTimer=null,filteredPositions=new Map();
+function renderList(force=false){const list=$('list'),rows=$('listRows'),top=$('listTop'),bottom=$('listBottom');const max=Math.max(0,filtered.length*songHeight-list.clientHeight);const y=Math.max(0,Math.min(list.scrollTop,max));const {first,last,start,end}=visibleWindow(filtered.length,y,list.clientHeight);$('listRange').textContent=filtered.length?((first+1)+'–'+last+' / '+filtered.length):'0 piste';$('locateTrack').disabled=current<0||!filteredPositions.has(current);if(!force&&start===renderedStart&&end===renderedEnd&&current===renderedCurrent)return;renderedStart=start;renderedEnd=end;renderedCurrent=current;const f=document.createDocumentFragment();if(!filtered.length){const e=document.createElement('div');e.className='emptyList';e.textContent=tracks.length?'Aucun résultat':'Ouvre un dossier audio.';f.append(e)}for(let j=start;j<end;j++){const i=filtered[j],track=tracks[i],b=document.createElement('button');b.type='button';b.className='song'+(i===current?' active':'');b.dataset.index=i;b.title=track.path+(track.modified?'\nModifié : '+(track.dateTimeLabel||(track.dateTimeLabel=new Date(track.modified).toLocaleString('fr-FR'))):'');b.setAttribute('aria-current',i===current?'true':'false');const n=document.createElement('span');n.className='num';n.textContent=i===current?'▶':String(j+1).padStart(3,'0');const t=document.createElement('span');t.className='songName';t.textContent=track.displayName||(track.displayName=track.name.replace(/\.[^.]+$/,''));const d=document.createElement('small');d.textContent=track.modified?'Modifié : '+(track.dateLabel||(track.dateLabel=new Date(track.modified).toLocaleDateString('fr-FR'))):'Date inconnue';d.style.cssText='color:var(--muted);font-size:10px';b.append(n,t,d);f.append(b)}top.style.height=(start*songHeight)+'px';bottom.style.height=((filtered.length-end)*songHeight)+'px';rows.replaceChildren(f);if(Math.abs(list.scrollTop-y)>1)list.scrollTop=y}
+function scheduleList(){if(!listFrame)listFrame=requestAnimationFrame(()=>{listFrame=0;renderList()})}
+function locateTrack(){const i=filteredPositions.get(current);if(i===undefined)return;const list=$('list');list.scrollTop=Math.max(0,i*songHeight-(list.clientHeight-songHeight)/2);renderList()}
+function updateTrack(){$('track').textContent=current<0?'Aucun morceau':tracks[current].name.replace(/\.[^.]+$/,'');$('path').textContent=current<0?'Sélectionne ton dossier Music.':tracks[current].path;updateCycle();renderList();for(const k of ['play','prev','next','stop'])$(k).disabled=!tracks.length;updateMediaSession();syncCover()}
+function revoke(){if(url){URL.revokeObjectURL(url);url=null}}
+function stop(clear=false){++loadId;stopped=true;seekDragging=false;silence();resetAuto();clearReverb();resetQuality();audio.removeAttribute('src');audio.load();revoke();if(clear)current=-1;setState('A L’ARRET');updateTime();if(!clear)updateTrack()}
+function setState(t){$('state').textContent=t;$('play').textContent=audio.paused?'LECTURE':'PAUSE';try{if('mediaSession'in navigator)navigator.mediaSession.playbackState=audio.paused?'paused':'playing'}catch{}}
+function updateMediaSession(){try{if('mediaSession'in navigator&&current>=0){navigator.mediaSession.metadata=new MediaMetadata({title:tracks[current].name.replace(/\.[^.]+$/,''),artist:'SHIELD DJ Lite'})}}catch{}}
+function openTrack(i,autoplay=true,record=true){if(i<0||i>=tracks.length)return;const id=++loadId;stopped=false;seekDragging=false;silence();resetAuto();clearReverb();resetQuality();audio.removeAttribute('src');audio.load();revoke();current=i;url=URL.createObjectURL(tracks[i].file);metrics.peakQueuedUrls=Math.max(metrics.peakQueuedUrls,1);audio.src=url;applyRate();if(record){history=history.slice(0,historyPos+1);history.push(i);if(history.length>2000)history.shift();historyPos=history.length-1}updateTrack();updateTime();if(autoplay)playAudio(id);else setState('PRET')}
+function startNext(play=true){if(!tracks.length)return;while(historyPos+1<history.length){const i=history[++historyPos];if(!failed.has(i)){openTrack(i,play,false);return}}if(failed.size<tracks.length){for(let n=0;n<2*tracks.length+1;n++){const i=getNext();if(i>=0&&!failed.has(i)){openTrack(i,play);return}}}stop();setState('ERREUR');notice('Aucune piste lisible par Chrome. Choisis une autre piste ou un nouveau dossier.',true)}
+function previous(){if(current<0){startNext();return}if(audio.currentTime>3){audio.currentTime=0;return}if(historyPos>0){openTrack(history[--historyPos],!audio.paused,false);return}if(!p.shuffle){const i=(current-1+tracks.length)%tracks.length;cursor=order.indexOf(i);openTrack(i,!audio.paused)}else audio.currentTime=0}
+function choose(i){failed.delete(i);if(p.shuffle){const pos=order.indexOf(i);if(pos>cursor){order.splice(pos,1);order.splice(cursor+1,0,i);cursor++}else if(pos<0){rebuildOrder(i)}else if(pos<=cursor&&i!==current){rebuildOrder(i)}}else cursor=order.indexOf(i);openTrack(i,true)}
+function handleMediaFailure(id=loadId){if(id!==loadId||stopped||current<0||lastFailure===id)return;lastFailure=id;const resume=playWanted;metrics.errors++;failed.add(current);$('diag').textContent=metrics.errors+' erreurs';const name=tracks[current].name;startNext(resume);if(!stopped)notice('Piste ignorée : '+name,true)}
+async function playAudio(id=loadId){if(benchRunning){notice('Test de performances en cours. Relance la lecture après le test.');return}if(!audio.src)return;playWanted=true;const attempt=++playAttempt;pendingPlay=attempt;const valid=()=>attempt===playAttempt&&id===loadId&&!stopped;try{await ensureAudio();if(!valid())return;updateReverb();audio.muted=false;graph.gate.gain.setValueAtTime(1,ctx.currentTime);await audio.play();if(!valid())return;setState('LECTURE')}catch(e){if(!valid())return;if(e.name==='NotSupportedError'||audio.error){handleMediaFailure(id);return}silence();if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){notice('Clique sur LECTURE pour autoriser le son.',true);setState('PRET')}else{notice('Lecture impossible : '+e.message,true);setState('ERREUR')}}finally{if(pendingPlay===attempt)pendingPlay=0}}
+function toggle(){if(!tracks.length)return;if(playWanted||!audio.paused){silence();setState('PAUSE');return}if(stopped||!audio.src){if(current>=0&&!failed.has(current))openTrack(current,true,false);else startNext();return}playAudio()}
+function time(t){if(!Number.isFinite(t)||t<0)return '00:00';const s=Math.floor(t);return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+let lastTimeText='';function updateTime(){const valid=Number.isFinite(audio.duration)&&audio.duration>0;const text=time(audio.currentTime)+'|'+time(audio.duration);if(text!==lastTimeText){[$('elapsed').textContent,$('duration').textContent]=text.split('|');lastTimeText=text}if($('seek').disabled===valid)$('seek').disabled=!valid;if(!seekDragging){const pos=valid?Math.round(audio.currentTime/audio.duration*1000):0;if(Number($('seek').value)!==pos)$('seek').value=pos}}
+function normalizePitch(v){return bound(Math.round((Number.isFinite(v)?v:1)*1000),250,2000)/1000}
+function showActualPitch(){const actual=audio.playbackRate,exact=(actual===normalizePitch(actual)?actual.toFixed(3):String(actual))+'×',original=actual===1,v=$('speedVal');v.textContent=exact;v.dataset.original=String(original);v.title=(original?'Vitesse et pitch d’origine':'Vitesse appliquée : '+actual+'×');$('speedReset').setAttribute('aria-pressed',String(original));$('speed').title=exact+' · ←/→ : 0,025×';$('speed').setAttribute('aria-valuetext',exact);if(Number($('speed').value)!==normalizePitch(actual))$('speed').value=normalizePitch(actual)}
+function applyRate(){p.speed=normalizePitch(p.speed);if(audio.preservesPitch)audio.preservesPitch=false;if(audio.defaultPlaybackRate!==p.speed)audio.defaultPlaybackRate=p.speed;if(audio.playbackRate!==p.speed)audio.playbackRate=p.speed;showActualPitch()}
+function setPitch(value){const next=normalizePitch(value);if(next===p.speed&&audio.playbackRate===next){showActualPitch();return}p.speed=next;applyRate();save()}
+function syncUI(){syncAdaptiveUI();$('sort').value=p.sort;for(const k of ['speed','volume','bass','eq','boost','reverb','wet','roomSeconds','roomTone','roomPre','quality'])$(k).value=p[k];$('long').checked=p.long;$('volumeVal').textContent=p.volume+'%';$('wetVal').textContent=p.wet+'%';syncRoomUI();$('visualMode').value=p.visualMode;syncVisual();$('shuffle').setAttribute('aria-pressed',String(p.shuffle));$('shuffle').textContent='SHUFFLE '+(p.shuffle?'ON':'OFF');$('repeat').setAttribute('aria-pressed',String(p.repeat));$('repeat').textContent='REPETITION '+(p.repeat?'ON':'OFF');applyRate();syncQuality();syncRemix();updateCycle()}
+function ramp(param,v,sec=.025){const t=ctx.currentTime;param.cancelScheduledValues(t);param.setTargetAtTime(v,t,sec)}
+const rockCurve={low:[85,0],punch:[130,.7,.95],mud:[310,-1.5,1.05],mid:[1150,.8,.9],attack:[2600,1.8,.95],harsh:[4800,-1.5,2],high:[8500,1.5],headroom:Math.pow(10,-4/20)};
+// Bounded rock calibration: four reference mixes, 190 five-second windows, no audio assets or model.
+function rockTargets(b){const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),low=b[0],body=b[1],presence=b[3],air=b[4]+b[5];return [clamp((.36-low)*10,-2.5,.7),clamp((.20-body)*7,-1.3,.5),clamp((.18-presence)*9,-1.3,1.3),air<.006?0:clamp((.035-air)*18,-.8,.65)]}
+const popCurve={low:[90,1.8],punch:[125,1.4,.95],mud:[320,-2,1.05],mid:[950,.6,.85],attack:[2450,2.1,1],harsh:[5300,-1.6,1.8],high:[10000,2.4],headroom:Math.pow(10,-4/20)};
+const popRockCurve={low:[85,1.8],punch:[130,2.4,.95],mud:[315,-2.6,1.05],mid:[1050,1.2,.9],attack:[2550,2.8,.95],harsh:[5000,-1.8,1.9],high:[9500,2.2],headroom:Math.pow(10,-4.5/20)};
+const eqPresets=[[0,0,0],[3,-3,3],[-2,3,-1],[2,0,2],[-3,0,4],[-1,3,2],[0,-1,3]];
+// Stereo room impulse synthesis. Native ConvolverNode handles the actual DSP.
+const irCache=new Map(),IR_BUDGET=3*1024*1024;
+const reverbProfiles=[null,{seconds:.72,wet:.30,pre:.012,early:.22,bright:.83,spread:.004},{seconds:1.55,wet:.43,pre:.024,early:.18,bright:.63,spread:.008},{seconds:2.40,wet:.58,pre:.032,early:.15,bright:.50,spread:.011},{seconds:1.78,wet:0,pre:.018,early:.19,bright:.72,spread:.006},{seconds:.48,wet:.72,pre:.012,early:.24,bright:.85,spread:.009,live:true,concert:true}];
+function freeRoomProfile(settings){return {...reverbProfiles[4],pre:settings.roomPre/1000,bright:[.40,.72,1.15][settings.roomTone],seconds:settings.roomSeconds}}
+function roomSettings(settings){if(settings.reverb===5)return roomSettings({...settings,reverb:4,wet:100,roomSeconds:1.25,roomTone:1,roomPre:60,long:false});if(settings.reverb===7)return roomSettings({...settings,reverb:4,wet:100,roomSeconds:3.5,roomTone:0,roomPre:100,long:false});if(settings.reverb===6)return roomSettings({...settings,reverb:4,wet:100,roomSeconds:.3,roomTone:1,roomPre:0,long:false});const free=settings.reverb===4,pr=free?freeRoomProfile(settings):reverbProfiles[settings.reverb],wet=!pr?0:free?settings.wet/100:pr.wet,secs=pr?pr.seconds*(!free&&settings.long?1.4:1):0;return {pr,wet,secs,dry:pr?.concert ? .90 :free?Math.sqrt(Math.max(0,1-wet*wet)):Math.sqrt(Math.max(0,1-wet*wet*.75)),key:settings.reverb+':'+secs.toFixed(3)+(free?':'+settings.roomTone+':'+settings.roomPre:'')}}
+// CONCERT LIVE: frontal stereo direct path plus compact stereo reflection field.
+// A short, mid/high-weighted impulse avoids the long, bass-heavy cave effect.
+// Directional taps differ by ear; a small crossfeed on the wet path adds spatial width.
+function concertReflections(output){
+ return output?[[.013,.37],[.022,.27],[.034,.20],[.048,.15],[.061,.10],[.081,.07]]:
+ [[.011,.38],[.025,.26],[.032,.21],[.044,.14],[.068,.11],[.087,.07]];
+}
+function makeConcertImpulse(seconds,context){
+ const rate=context.sampleRate,n=Math.ceil(seconds*rate),b=context.createBuffer(2,n,rate);
+ const hp=1-Math.exp(-2*Math.PI*220/rate),lp=1-Math.exp(-2*Math.PI*9200/rate);
+ const start=Math.round(.038*rate),rise=Math.max(1,Math.round(.018*rate)),fade=Math.max(1,Math.round(.035*rate));
+ const decay=Math.exp(-Math.log(1000)/(rate*seconds*.78));
+ for(let ch=0;ch<2;ch++){
+  const d=b.getChannelData(ch);let seed=(0x51e9a43d^((ch+1)*0x9e3779b9))>>>0,lo=0,hi=0,env=1,energy=0;
+  for(let i=start;i<n;i++){
+   seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;const noise=(seed>>>0)/2147483648-1;
+   lo+=hp*(noise-lo);hi+=lp*(noise-lo-hi);const v=hi*env*Math.min(1,(i-start)/rise,(n-1-i)/fade);d[i]=v;energy+=v*v;env*=decay;
+  }
+  const scale=.48/Math.sqrt(Math.max(energy,1e-12));for(let i=start;i<n;i++)d[i]*=scale;
+  for(const [delay,gain] of concertReflections(ch)){
+   const at=Math.round(delay*rate),length=Math.max(4,Math.round(.0025*rate));let a=0,z=0;
+   for(let j=0;j<length&&at+j<n;j++){
+    const v=j===0?1:0;a+=hp*(v-a);z+=lp*(v-a-z);d[at+j]+=gain*z*Math.min(1,(length-j)/Math.max(1,length*.3));
+   }
+  }
+ }
+ return b;
+}
+// Explicit stereo matrix preserves mono input and avoids implicit multichannel upmix.
+// Direct signal bypasses this matrix. Only reflected audio gets crossfeed.
+function connectConcertSend(context,source,conv,room){
+ const input=context.createGain();room.input=input;room.nodes=[input];
+ input.channelCount=2;input.channelCountMode='explicit';input.channelInterpretation='speakers';
+ const split=context.createChannelSplitter(2),merge=context.createChannelMerger(2);room.nodes.push(split,merge);
+ input.connect(split);
+ for(let from=0;from<2;from++)for(let to=0;to<2;to++){
+  const g=context.createGain();room.nodes.push(g);g.gain.value=from===to?.68:.32;split.connect(g,from);g.connect(merge,0,to);
+ }
+ merge.connect(conv);source.connect(input);
+}
+function makeImpulse(seconds,profile=2,context=ctx,custom=null){if((custom||reverbProfiles[profile])?.concert)return makeConcertImpulse(seconds,context);const rate=context.sampleRate,n=Math.ceil(seconds*rate),b=context.createBuffer(2,n,rate),pr=custom||reverbProfiles[profile],pre=Math.round(pr.pre*rate),tail=Math.max(1,n-pre),rise=Math.max(1,Math.round(rate*.045)),fade=Math.max(1,Math.round(rate*.018)),slow=Math.exp(-Math.log(1000)/tail),fast=Math.exp(-Math.log(1000)/(tail*pr.bright)),aLow=1-Math.exp(-2*Math.PI*320/rate),aMid=1-Math.exp(-2*Math.PI*4800/rate);let x=(0x5eed1234^profile)>>>0;
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let env=1,hiEnv=1,lo=0,mid=0,energy=0;for(let i=pre;i<n;i++){x^=x<<13;x^=x>>>17;x^=x<<5;const noise=(x>>>0)/2147483648-1;lo+=aLow*(noise-lo);mid+=aMid*(noise-mid);const t=i-pre,window=Math.min(1,t/rise,(n-1-i)/fade),v=(.48*lo*env+.72*(mid-lo)*env+.40*(noise-mid)*hiEnv)*window;d[i]=v;energy+=v*v;env*=slow;hiEnv*=fast}const scale=.88/Math.sqrt(Math.max(energy,1e-12));for(let i=pre;i<n;i++)d[i]*=scale;
+ for(const [delay,gain,pan] of [[.006,1,1],[.014,.72,-1],[.026,.55,1],[.041,.43,-1],[.059,.32,1],[.079,.24,-1],[.103,.17,1]]){const j=Math.round((pr.pre+delay+ch*pr.spread*(pan>0?1:.5))*rate);if(j+2<n){const g=pr.early*gain*(ch===0?(pan>0?1:.68):(pan<0?1:.68));d[j]+=g*.65;d[j+1]+=g*.25;d[j+2]+=g*.1}}
+ // LIVE: shape the impulse once, leaving the direct bass and the playback graph untouched.
+ if(pr.live){const a=1-Math.exp(-2*Math.PI*150/rate),z=1-Math.exp(-2*Math.PI*7600/rate);let low=0,low2=0,top=0;for(let i=0;i<n;i++){low+=a*(d[i]-low);const h=d[i]-low;low2+=a*(h-low2);top+=z*(h-low2-top);d[i]=top*Math.min(1,(n-1-i)/fade)}}
+ }return b}
+function irBytes(){let bytes=0;for(const b of irCache.values())bytes+=b.length*b.numberOfChannels*4;return bytes}
+function getImpulse(key,seconds,profile,custom=null){let b=irCache.get(key);if(b){irCache.delete(key);irCache.set(key,b);metrics.irHits=(metrics.irHits||0)+1;return b}const t=performance.now();b=makeImpulse(seconds,profile,ctx,custom);metrics.irBuildMs=performance.now()-t;metrics.irBuilds=(metrics.irBuilds||0)+1;if(b.length*b.numberOfChannels*4<=IR_BUDGET)irCache.set(key,b);while(irCache.size>1&&(irCache.size>2||irBytes()>IR_BUDGET))irCache.delete(irCache.keys().next().value);metrics.irCacheBytes=irBytes();return b}
+function dropRoom(room){if(!room||room.disposed)return;room.disposed=true;clearTimeout(room.timer);room.timer=null;disconnectEdge(graph?.fx,room.input||room.conv);for(const n of room.nodes||[])try{n.disconnect()}catch{}try{room.conv.disconnect()}catch{}try{room.gain.disconnect()}catch{}try{room.conv.buffer=null}catch{}}
+function retireRoom(room){if(!room||room.disposed)return;clearTimeout(room.timer);ramp(room.gain.gain,0,.025);room.timer=setTimeout(()=>{dropRoom(room);if(graph?.retiring===room)graph.retiring=null},180)}
+function clearReverb(){if(!graph)return;cancelRoomTransition(graph);dropRoom(graph.room);dropRoom(graph.retiring);graph.room=graph.retiring=null;graph.impulseKey='';}
+// Only one long convolution at a time. Temporarily restore the direct path before
+// retiring the old graph; preserve the exact impulse and final wet/dry coefficients.
+function cancelRoomTransition(g){if(g.roomTransition!=null){clearTimeout(g.roomTransition);g.roomTransition=null}}
+function queueRoomTransition(g){
+ if(g.roomTransition!=null)return;
+ ramp(g.dry.gain,1,.012);if(g.room)ramp(g.room.gain.gain,0,.012);if(g.retiring)ramp(g.retiring.gain.gain,0,.012);
+ g.roomTransition=setTimeout(()=>{g.roomTransition=null;if(graph!==g)return;dropRoom(g.room);dropRoom(g.retiring);g.room=g.retiring=null;g.impulseKey='';metrics.serialRoomTransitions=(metrics.serialRoomTransitions||0)+1;updateReverb()},100);
+}
+function applyRoomDry(g,dry,room){
+ const now=ctx.currentTime,at=room?.warmUntil||0;
+ if(at>now){g.dry.gain.cancelScheduledValues(now);g.dry.gain.setTargetAtTime(1,now,.012);g.dry.gain.setTargetAtTime(dry,at,.025)}else ramp(g.dry.gain,dry);
+}
+function updateReverb(){
+ if(!graph)return;const {pr,wet,secs,key,dry}=roomSettings(p);
+ $('reverbInfo').textContent=wet?(pr.concert?`LIVE · scène stéréo renforcée · ${Math.round(secs*1000)} ms`:`Salle ${secs.toFixed(2)} s · mix ${Math.round(wet*100)} % · stéréo${p.reverb===5?' · CONCERT LIVE':p.reverb===6?' · STUDIO ROOM':p.reverb===7?' · BACKROOMS':''}`):'OFF · Convolution désactivée après transition';
+ if(graph.roomTransition!=null){if(wet&&!stopped)return;cancelRoomTransition(graph)}
+ if(wet&&!stopped&&graph.impulseKey!==key&&(graph.room||graph.retiring)&&(secs>=3.5||graph.room?.seconds>=3.5||graph.retiring?.seconds>=3.5)){queueRoomTransition(graph);return}
+ if(!wet||stopped){ramp(graph.dry.gain,1);if(!graph.room)return;if(graph.retiring)dropRoom(graph.retiring);graph.retiring=graph.room;graph.room=null;graph.impulseKey='';retireRoom(graph.retiring);return}
+ if(graph.room&&graph.impulseKey===key){ramp(graph.room.gain.gain,wet);applyRoomDry(graph,dry,graph.room);return}
+ if(graph.retiring)dropRoom(graph.retiring);graph.retiring=graph.room;graph.room=null;retireRoom(graph.retiring);
+ if(secs>=3.5)ramp(graph.dry.gain,1);else ramp(graph.dry.gain,dry);
+ let room=null;
+ try{
+  const conv=ctx.createConvolver(),gain=ctx.createGain();room={conv,gain,timer:null,seconds:secs};conv.normalize=false;
+  conv.buffer=getImpulse(key,secs,(p.reverb===5||p.reverb===6||p.reverb===7)?4:p.reverb,pr);gain.gain.value=0;
+  if(pr.concert)connectConcertSend(ctx,graph.fx,conv,room);else graph.fx.connect(conv);
+  conv.connect(gain).connect(graph.bass);graph.room=room;graph.impulseKey=key;if(secs>=3.5)room.warmUntil=ctx.currentTime+pr.pre+.045;ramp(gain.gain,wet);applyRoomDry(graph,dry,room);
+ }catch(e){if(room)dropRoom(room);graph.room=null;graph.impulseKey='';ramp(graph.dry.gain,1);metrics.reverbError=String(e?.message||e);$('reverbInfo').textContent='Réverbération indisponible · son direct'}
+}
+const qualityRates=[0,...Array.from({length:20},(_,i)=>(20-i)*1000)];
+function effectiveRate(){return qualityRates[p.quality]||0}
+function syncRemix(){$('remix').value=p.remix;$('remixAmount').value=p.remixAmount;$('remixVal').textContent=p.remixAmount+'%';$('remixInfo').textContent=['OFF · G : Glitch · H : Shatter','Glitch adaptatif · attaques, grains et microboucles','Fluctuation de vitesse façon cassette','Échos stéréo courts','Modulation métallique','Fragments inversés · durée et vitesse variables','Shatter adaptatif · fragments réordonnés'][p.remix]+(graph?.rateUnavailable&&p.remix?' · moteur indisponible':'')}
+function syncQuality(){const hz=effectiveRate();$('quality').value=p.quality;$('qualityVal').textContent=hz?`${hz/1000} kHz`:'ORIGINALE';$('qualityInfo').textContent=!hz?'Fréquence originale · effets indépendants':graph?.rateNode?'Theme Maker · PCM16 Q16 + interpolation linéaire':graph?.rateScript?'Theme Maker · PCM16 Q16 · tampon stable 8192':'Conversion Theme Maker · en attente du moteur';if(hz&&graph&&graph.rateUnavailable)$('qualityInfo').textContent='Rééchantillonnage indisponible · qualité originale';}
+// Keep direct audio available while a fallback buffer warms up, or if DSP fails.
+function disconnectEdge(a,b){if(a&&b)try{a.disconnect(b)}catch{}}
+function selectRatePath(wet,at=ctx.currentTime,immediate=false){const g=graph;if(!g)return;for(const [param,value] of [[g.rateDry.gain,wet?0:1],[g.rateWet.gain,wet?1:0]]){param.cancelScheduledValues(ctx.currentTime);if(immediate)param.setValueAtTime(value,ctx.currentTime);else param.setTargetAtTime(value,Math.max(at,ctx.currentTime),g.rateScript?.bufferSize? .025:.008)}}
+function disconnectRateScript(g=graph){if(!g?.rateScript)return;disconnectEdge(g.ratePre,g.rateScript);disconnectEdge(g.rateScript,g.ratePost);g.rateScriptConnected=false;g.rateReady=false;g.rateDisableAt=null;g.rateLastCallback=0}
+function failRateScript(error){const g=graph;if(!g)return;selectRatePath(false,ctx.currentTime,true);disconnectRateScript(g);if(g.rateScript)g.rateScript.onaudioprocess=null;g.rateScript=null;g.rateCore=null;g.remixCore=null;g.rateUnavailable=true;metrics.rateError=String(error?.message||error);metrics.rateEngine='Original audio (DSP unavailable)';syncQuality();syncRemix()}
+function resetQuality(){const g=graph;if(!g)return;if(g.rateNode)try{g.rateNode.port.postMessage('reset')}catch(e){recoverWorklets(e,g)}if(g.rateCore)g.rateCore.reset();if(g.remixCore)g.remixCore.reset();if(g.rateScriptConnected&&g.rateRequested){g.rateWarmBlocks=2;g.rateReady=false;selectRatePath(false,ctx.currentTime,true)}}
+function createRateFallback(g){const node=ctx.createScriptProcessor(8192,2,2),core=new ThemeRateCore(ctx.sampleRate),remix=new RemixCore(ctx.sampleRate,(Math.random()*4294967296)>>>0);g.rateScript=node;g.rateCore=core;g.remixCore=remix;metrics.rateBlockFrames=node.bufferSize;metrics.rateCallbackCount=0;metrics.rateCallbackLate=0;metrics.rateCallbackMaxMs=0;g.rateLastCallback=0;
+ node.onaudioprocess=e=>{if(graph!==g||g.rateScript!==node||!g.rateScriptConnected)return;try{const t=performance.now(),expected=node.bufferSize/ctx.sampleRate*1000;if(g.rateLastCallback&&t-g.rateLastCallback>expected*1.5)metrics.rateCallbackLate++;g.rateLastCallback=t;
+ const a=e.inputBuffer,b=e.outputBuffer,l=a.getChannelData(0),r=a.numberOfChannels>1?a.getChannelData(1):l,outL=b.getChannelData(0),outR=b.getChannelData(1);
+ core.process(l,r,outL,outR,effectiveRate()||ctx.sampleRate);remix.process(outL,outR,p.remix,p.remixAmount/100);
+ metrics.rateCallbackCount++;metrics.rateCallbackMaxMs=Math.max(metrics.rateCallbackMaxMs,performance.now()-t);
+ if(g.rateRequested&&!g.rateReady){if(--g.rateWarmBlocks<=0){g.rateReady=true;selectRatePath(true,Number.isFinite(e.playbackTime)?e.playbackTime:ctx.currentTime+node.bufferSize/ctx.sampleRate)}}
+ else if(!g.rateRequested&&g.rateDisableAt!==null&&ctx.currentTime>=g.rateDisableAt)disconnectRateScript(g);
+ }catch(e){failRateScript(e)}};
+ disconnectEdge(g.ratePre,g.ratePost);metrics.rateEngine='Theme Maker Q16 / ScriptProcessor 8192'}
+function routeRateWorklet(g,active){
+ const node=g.rateNode;if(!node)return;clearTimeout(g.rateIdleTimer);g.rateIdleTimer=null;
+ if(active){if(g.rateWorkletConnected===false){g.ratePre.connect(node).connect(g.ratePost);g.rateWorkletConnected=true;node.port.postMessage('reset')}return}
+ if(g.rateWorkletConnected===false)return;
+ g.rateIdleTimer=setTimeout(()=>{g.rateIdleTimer=null;if(graph!==g||g.rateNode!==node||g.rateRequested)return;disconnectEdge(g.ratePre,node);disconnectEdge(node,g.ratePost);g.rateWorkletConnected=false;metrics.idleWorkletDisconnects=(metrics.idleWorkletDisconnects||0)+1},120);
+}
+function updateQuality(){if(!graph)return;const g=graph,hz=effectiveRate(),key=hz+":"+p.remix+":"+p.remixAmount;if(g.qualityLast===key)return;g.qualityLast=key;const active=(hz>0&&hz<ctx.sampleRate)||(p.remix>0&&p.remixAmount>0);g.rateRequested=active;
+ if(g.rateNode){try{g.rateNode.parameters.get('rate').setValueAtTime(hz||ctx.sampleRate,ctx.currentTime);g.rateNode.parameters.get('mode').setValueAtTime(p.remix,ctx.currentTime);g.rateNode.parameters.get('intensity').setValueAtTime(p.remixAmount/100,ctx.currentTime);routeRateWorklet(g,active);selectRatePath(active)}catch(e){recoverWorklets(e,g)}}
+ else if(g.nativeFallback&&!g.rateUnavailable){try{if(active&&!g.rateScript)createRateFallback(g);if(g.rateScript){if(active){g.rateDisableAt=null;if(!g.rateScriptConnected){selectRatePath(false,ctx.currentTime,true);g.ratePre.connect(g.rateScript);g.rateScript.connect(g.ratePost);g.rateScriptConnected=true;g.rateReady=false;g.rateWarmBlocks=2;g.rateLastCallback=0;g.rateCore.reset();g.remixCore.reset()}else if(g.rateReady)selectRatePath(true)}else if(g.rateScriptConnected){selectRatePath(false);g.rateDisableAt=ctx.currentTime+.18}else selectRatePath(false)}else selectRatePath(false)}catch(e){failRateScript(e)}}
+ else selectRatePath(false);
+ syncQuality();syncRemix()}
+function stepQuality(delta){const n=bound(p.quality+delta,0,qualityRates.length-1);if(n===p.quality){updateQuality();syncQuality();save();return}p.quality=n;$('quality').value=n;syncQuality();updateQuality();save()}
+function installFallback(){const g=graph;if(!g||g.nativeFallback)return;g.nativeFallback=true;metrics.worklet='repli ScriptProcessor';$('fxStatus').textContent='Web Audio natif · moteur de secours'}
+function recoverWorklets(error,g=graph){if(!g||graph!==g||g.nativeFallback)return;metrics.workletRecoveries=(metrics.workletRecoveries||0)+1;metrics.workletError=String(error?.message||error||'processorerror');selectRatePath(false,ctx.currentTime,true);
+ clearTimeout(g.rateIdleTimer);g.rateIdleTimer=null;g.rateWorkletConnected=false;
+ if(g.rateNode){disconnectEdge(g.ratePre,g.rateNode);disconnectEdge(g.rateNode,g.ratePost);try{g.rateNode.port.close()}catch{}g.rateNode=null}
+ g.ratePre.connect(g.ratePost);installFallback();g.qualityLast=null;updateQuality()}
+
+// Native mid/side focus. Approximation only; not a trained stem separator.
+function createStemFocus(context,input,output){
+ const gain=(v=1)=>{const n=context.createGain();n.gain.value=v;return n},filter=(type,hz,db=0,q=.707)=>{const n=context.createBiquadFilter();n.type=type;n.frequency.value=hz;n.gain.value=db;n.Q.value=q;return n};
+ const direct=gain(1),stereo=gain(),split=context.createChannelSplitter(2),mid=gain(),side=gain(),voice=gain(0),instrument=gain(0),merge=context.createChannelMerger(2);
+ stereo.channelCount=2;stereo.channelCountMode='explicit';stereo.channelInterpretation='speakers';input.connect(direct).connect(output);stereo.connect(split);
+ const send=(src,dest,value,index=0)=>{const g=gain(value);src.connect(g,index);g.connect(dest);return g};
+ send(split,mid,.5,0);send(split,mid,.5,1);send(split,side,.5,0);send(split,side,-.5,1);
+ const hp=filter('highpass',420),lp=filter('lowpass',6000),presence=filter('peaking',1800,3.5,.95);mid.connect(hp).connect(presence).connect(lp).connect(voice);voice.connect(output);
+ const cut=filter('highshelf',500,-24),restore=filter('highshelf',7000,20);mid.connect(cut).connect(restore);restore.connect(merge,0,0);restore.connect(merge,0,1);side.connect(merge,0,0);const inv=gain(-1);side.connect(inv).connect(merge,0,1);merge.connect(instrument).connect(output);
+ return {input,direct,stereo,voice,instrument,connected:false,mode:0,timer:null};
+}
+function setStemFocus(f,mode,context){if(!f||f.mode===mode)return;f.mode=mode;clearTimeout(f.timer);if(mode&&!f.connected){f.input.connect(f.stereo);f.connected=true}const t=context.currentTime;for(const [g,v] of [[f.direct,mode?0:1],[f.voice,mode===7?.72:0],[f.instrument,mode===8?.84:0]]){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v,t,.025)}if(!mode&&f.connected)f.timer=setTimeout(()=>{if(!f.mode&&f.connected){try{f.input.disconnect(f.stereo)}catch{}f.connected=false}},220)}
+// Native three-band bass shaping; keys retained for saved preferences.
+const bassProfiles={
+ 0:{low:0,punch:0,mud:0,hz:85,hit:120,head:0},
+ 6:{low:2.5,punch:3.5,mud:-1.3,hz:85,hit:120,head:-3.5},
+ 9:{low:5,punch:2.0,mud:-1.5,hz:85,hit:100,head:-5},
+ 16:{low:3.5,punch:5,mud:-2.5,hz:85,hit:125,head:-5},
+ 22:{low:6,punch:4,mud:-2.5,hz:90,hit:100,head:-6.5}
+};
+function bassSettings(id){return bassProfiles[id]||bassProfiles[0]}
+function configureBass(g,id,set){const b=bassSettings(id);set(g.bass.frequency,b.hz);set(g.bass.gain,b.low);set(g.bassPunch.frequency,b.hit);set(g.bassPunch.gain,b.punch);set(g.bassMud.gain,b.mud);set(g.bassHead.gain,Math.pow(10,b.head/20))}
+function dynamicsSettings(p){const rock=p.eq===1,heavy=p.boost>1||p.remix>0, bass=p.bass>0,protect=heavy||bass||p.eq>0||p.reverb>0;if(!heavy&&bass)return {threshold:p.reverb>0?-7:-5,ratio:3,knee:9,attack:.010,release:.12};if(!heavy&&[3,4,5,6,11,12,13].includes(p.eq))return {threshold:p.reverb>0?-6:-3,ratio:2,knee:6,attack:.012,release:.13};if(!heavy&&p.eq===10)return {threshold:p.reverb>0?-4:-1,ratio:p.reverb>0?3:8,knee:p.reverb>0?3:0,attack:.003,release:.13};if(!heavy&&p.eq===9)return {threshold:p.reverb>0?-6:-5,ratio:2.3,knee:9,attack:.014,release:.12};if(!heavy&&p.eq===2)return {threshold:p.reverb>0?-7:-5,ratio:2,knee:10,attack:.015,release:.13};if(!heavy&&rock)return {threshold:p.reverb>0?-6:-4,ratio:p.reverb>0?2.5:2,knee:9,attack:.018,release:.14};return {threshold:protect?-10:0,ratio:protect?12:1,knee:18,attack:.003,release:.15}}
+// A preset transition uses the existing native nodes; no added audio processing loop.
+// Legacy ROCK STUDIO keeps its original six-band calibration.
+function autoBands(db,edges,out){let sum=0,peak=-Infinity;for(let j=0;j<6;j++){let v=0;for(let i=edges[j];i<edges[j+1];i++){const d=db[i];if(d>peak)peak=d;if(Number.isFinite(d))v+=Math.pow(10,d*.1)}out[j]=v;sum+=v}if(peak<-65||!Number.isFinite(sum)||sum<=0)return false;for(let j=0;j<6;j++)out[j]/=sum;return true}
+// 1.47: multi-timescale spectrum, detail-aware target, measured stereo filter peak.
+const adaptiveKeys=['low','punch','mud','mid','attack','harsh','high'];
+const adaptiveEdges=[20,60,150,350,800,2000,4000,8000,12000,20000];
+// Unbiased spectral references, not learned genre labels. The optimizer can choose bypass.
+const adaptiveProfiles=[
+ {name:'ROCK STUDIO',b:[.08,.22,.20,.14,.17,.12,.055,.012,.003],eq:[.4,1.3,-.65,1.15,2.4,-.45,1.2]},
+ {name:'POP ROCK STUDIO',b:[.12,.27,.15,.11,.17,.105,.055,.015,.005],eq:[.9,1.8,-.8,1,2.15,-.4,1.2]},
+ {name:'POP STUDIO',b:[.055,.15,.20,.19,.21,.115,.055,.018,.007],eq:[.35,.8,-.55,1.5,1.65,-.4,.85]},
+ {name:'BASS IMPACT',b:[.29,.34,.14,.075,.075,.045,.025,.008,.002],eq:[0,.9,-.6,.65,1.15,-.25,.55]},
+ {name:'CLARTE',b:[.045,.14,.15,.12,.16,.15,.16,.05,.025],eq:[.45,.75,-.4,.8,.55,-.65,.15]},
+ {name:'DOUX',b:[.14,.28,.24,.16,.12,.045,.011,.003,.001],eq:[.15,.65,-.35,.7,1,0,.4]},
+ {name:'ACOUSTIQUE',b:[.035,.13,.25,.23,.18,.10,.055,.015,.005],eq:[.2,.25,-.6,.65,.85,-.35,.65]},
+ {name:'ELECTRO',b:[.23,.25,.10,.09,.13,.105,.06,.025,.01],eq:[.45,.65,-.5,.4,.7,-.35,1]},
+ {name:'JAZZ',b:[.045,.18,.27,.19,.15,.095,.05,.015,.005],eq:[.3,.55,-.4,.65,.7,-.25,1.05]},
+ {name:'CLASSIQUE',b:[.025,.075,.22,.28,.22,.115,.045,.015,.005],eq:[.15,.3,-.25,.25,.5,-.15,.8]},
+ {name:'EQUILIBRE',b:[.085,.19,.19,.16,.17,.12,.06,.02,.005],eq:[0,0,0,0,0,0,0]}
+];
+// Reference variants from three user-supplied rock recordings, numeric aggregate only.
+// Compare a minimum distance per family: extra examples do not get extra votes.
+const adaptiveReferenceVariants={ 'ROCK STUDIO':[
+ [.0436,.2943,.2426,.1202,.1515,.1102,.0251,.0099,.0026],
+ [.0628,.4068,.2360,.0632,.1055,.0896,.0215,.0096,.0050],
+ [.0381,.2944,.2158,.1365,.1357,.1350,.0271,.0122,.0052]
+]};
+function adaptiveDistance(b,ref,sr){let a=0,c=0;for(let i=0;i<9;i++){if(adaptiveCenters[i]>=sr*.47)continue;a+=b[i];c+=ref[i]}if(a<=0||c<=0)return 1;let d=0;for(let i=0;i<9;i++){if(adaptiveCenters[i]>=sr*.47)continue;d+=(Math.sqrt(b[i]/a)-Math.sqrt(ref[i]/c))**2}return d;}
+const autoCurve={low:[85,0],punch:[130,0,.95],mud:[310,0,1.05],mid:[1100,0,.9],attack:[2600,0,.95],harsh:[5200,0,1.7],high:[9000,0],headroom:1};
+const adaptiveClamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+function adaptiveRead(db,edges,out,right=null,stats=null){let sum=0,peak=-Infinity,log=0,count=0,logPower=0,peakiness=0;for(let j=0;j<9;j++){let v=0,m=0,n=0;for(let i=edges[j];i<edges[j+1];i++){const d=db[i],r=right?right[i]:d;if(Number.isFinite(d))peak=Math.max(peak,d);if(Number.isFinite(r))peak=Math.max(peak,r);const l=Number.isFinite(d)&&d>-110?10**(d*.1):0,h=Number.isFinite(r)&&r>-110?10**(r*.1):0,q=(l+h)*.5;v+=q;m=Math.max(m,q);n++;if(q>1e-10){log+=Math.log(q);logPower+=q;count++}}out[j]=v;sum+=v;if(j>=3&&j<=6&&n>0&&v>0)peakiness=Math.max(peakiness,m/(v/n))}if(peak<-90||!Number.isFinite(sum)||sum<=0)return false;for(let j=0;j<9;j++)out[j]/=sum;if(stats){stats.flatness=count?adaptiveClamp(Math.exp(log/count)/(logPower/count),0,1):0;stats.peakiness=peakiness;stats.centroid=out.reduce((v,x,i)=>v+x*adaptiveCenters[i],0);let acc=0;stats.rolloff=adaptiveCenters[8];for(let i=0;i<9;i++){acc+=out[i];if(acc>=.85){stats.rolloff=adaptiveCenters[i];break}}}return true}
+function adaptiveTime(l,r){let power=0,peak=0,cross=0,lp=0,rp=0;for(let i=0;i<l.length;i++){const x=l[i],y=r?r[i]:x;lp+=x*x;rp+=y*y;cross+=x*y;peak=Math.max(peak,Math.abs(x),Math.abs(y))}power=(lp+rp)/(2*l.length);const rms=Math.sqrt(power);return {rms,peak,crest:20*Math.log10(Math.max(1,peak/Math.max(rms,1e-9))),correlation:cross/Math.max(1e-12,Math.sqrt(lp*rp))}}
+function adaptiveState(){return {mean:new Float64Array(9),fast:new Float64Array(9),gains:new Float64Array(7),frames:0,profile:'ANALYSE',confidence:0,selected:-1,pending:-1,pendingFrames:0,flux:0,crest:12,peak:0,rms:0,correlation:0,flatness:0,peakiness:0,centroid:0,rolloff:0,levelMin:0,levelMax:0,score:0,desired:new Array(9).fill(0),target:new Array(7).fill(0),variance:new Float64Array(9),longMean:new Float64Array(9),longFrames:0,head:0,measuredPeak:0,measuredRmsRatio:1,measuredReady:false}}
+const adaptiveCenters=adaptiveEdges.slice(0,-1).map((x,i)=>Math.sqrt(x*adaptiveEdges[i+1]));
+const adaptiveLimits=[[-1.5,1.8],[-1.5,2.2],[-1.8,.65],[-.45,2.1],[-.45,2.8],[-1.6,.9],[-1,1.8]];
+let adaptiveMatrix=null,adaptiveMatrixRate=0;
+function adaptiveResponse(gains,sr,f){const w=2*Math.PI*Math.min(f,sr*.499)/sr,c=Math.cos(w),si=Math.sin(w),c2=2*c*c-1,s2=2*si*c;let db=0;for(let i=0;i<gains.length;i++){const [b0,b1,b2,a0,a1,a2]=adaptiveCoeffs(i,gains[i],sr);const num=(b0+b1*c+b2*c2)**2+(b1*si+b2*s2)**2,den=(a0+a1*c+a2*c2)**2+(a1*si+a2*s2)**2;db+=10*Math.log10(Math.max(1e-30,num)/Math.max(1e-30,den))}return db}
+function adaptiveTargets(b,selected=-1,features={},sr=48000){
+ const active=Array.from(b).filter(x=>x>.008).length,confidence=adaptiveClamp((active-2)/4,0,1)*adaptiveClamp((.88-Math.max(...b))/.28,0,1);
+ const styleBands=features.longFrames>=24?Array.from(b,(x,i)=>.28*x+.72*features.longMean[i]):b;
+ const matches=adaptiveProfiles.map(pr=>{let ref=pr.b,d=adaptiveDistance(styleBands,ref,sr);for(const candidate of adaptiveReferenceVariants[pr.name]||[]){const distance=adaptiveDistance(styleBands,candidate,sr)+.002;if(distance<d){ref=candidate;d=distance}}return {ref,d}});
+ const distances=matches.map(m=>m.d);
+ const order=distances.map((d,i)=>i).sort((i,j)=>distances[i]-distances[j]),nearest=order[0],margin=distances[order[1]]-distances[nearest];
+ const weights=distances.map(d=>Math.exp(-(d-distances[nearest])*90));const total=weights.reduce((x,y)=>x+y,0)||1;
+ const certainty=adaptiveClamp(margin/.009,0,1)*adaptiveClamp(1-distances[nearest]/.16,0,1);
+ const reference=Array.from(b,(_,i)=>adaptiveProfiles.reduce((s,p,j)=>s+weights[j]*matches[j].ref[i],0)/total);
+ const desired=Array.from(b,(x,i)=>{if(x<.0015||adaptiveCenters[i]>=sr*.47)return 0;const delta=10*Math.log10((reference[i]+.002)/(x+.002));return adaptiveClamp(delta*.32,-1.2,1.6)*adaptiveClamp(x/.008,0,1)});
+ desired[4]=Math.max(-.25,desired[4]);desired[5]=Math.max(-.35,desired[5]);
+ const dynamics=adaptiveClamp((features.crest??12)/10,.82,1),stable=1-.20*adaptiveClamp((features.flux??0)*2,0,1),strength=confidence*dynamics*stable;
+ for(let i=0;i<9;i++){const cv=Math.sqrt(Math.max(0,features.variance?.[i]||0))/Math.max(.015,b[i]);desired[i]*=strength*(1-.23*adaptiveClamp(cv,0,1));}
+ // Do not infer missing treble from codec roll-off; do not make a dense low end denser.
+ const density=adaptiveClamp((b[1]+b[2]-.40)/.20,0,1),brightness=adaptiveClamp((b[6]+b[7]+b[8]-.11)/.10,0,1);
+ const dense=density>.35,bright=brightness>.5;
+ if(dense){desired[0]=Math.min(desired[0],.25);desired[1]=Math.min(desired[1],.2);desired[2]=Math.min(desired[2],-(.20+.40*density)*strength)}
+ if(bright){desired[6]=Math.min(desired[6],0);desired[7]=Math.min(desired[7],.15)}
+ if(!adaptiveMatrix||adaptiveMatrixRate!==sr){adaptiveMatrixRate=sr;adaptiveMatrix=adaptiveCenters.map((f,k)=>adaptiveKeys.map((_,i)=>{const unit=adaptiveKeys.map((_,j)=>i===j?1:0);const lo=adaptiveEdges[k],hi=Math.min(adaptiveEdges[k+1],sr*.499);if(hi<=lo)return 0;return [.2,.5,.8].reduce((v,t)=>v+adaptiveResponse(unit,sr,lo*(hi/lo)**t),0)/3}))}
+ const matrix=adaptiveMatrix,groups=[[0],[1],[2,3],[4],[5],[6],[7,8]],support=groups.map(ids=>ids.reduce((v,j)=>v+b[j],0));
+ const clampGain=(v,i)=>{let max=adaptiveLimits[i][1]*adaptiveClamp(support[i]/.018,0,1);if(dense&&i<2)max=Math.min(max,.35*(1-.65*density));if(bright&&i>=5)max=Math.min(max,.25);if(i===6&&b[7]+b[8]<.004)max=0;return adaptiveClamp(v,adaptiveLimits[i][0],max)*(support[i]<.0015?0:1)};
+ const predict=g=>matrix.map(row=>row.reduce((s,v,i)=>s+v*g[i],0));
+ const scoreWeights=Array.from(b,x=>adaptiveClamp(Math.sqrt(x*12),.15,1)),scoreResponse=new Array(9).fill(0);
+ const score=g=>{const response=scoreResponse;for(let i=0;i<9;i++){const r=matrix[i];response[i]=0+r[0]*g[0]+r[1]*g[1]+r[2]*g[2]+r[3]*g[3]+r[4]*g[4]+r[5]*g[5]+r[6]*g[6]}let sum=0;for(let i=0;i<9;i++){if(adaptiveCenters[i]>=sr*.47)continue;const w=scoreWeights[i];sum+=w*(response[i]-desired[i])**2;if(b[i]<.0015&&response[i]>.15)sum+=response[i]**2*.8;}// Small regularization plus a masking penalty: preserve vocal/guitar presence, don't boost already dominant low end.
+ return sum+.16*g.reduce((s,v)=>s+v*v,0)+.20*Math.max(0,-response[4]-.25)**2+.25*Math.max(0,-response[5]-.25)**2+(dense?.7*Math.max(0,response[0]+response[1]-.5)**2:0)};
+ // The aesthetic curve is selected by fit, then adjusted for existing spectral balance and dynamics.
+ const style=adaptiveProfiles[nearest],styleAmount=style.name==='EQUILIBRE'?0:strength*(.30+.70*certainty);
+ const aesthetic=style.eq.map((v,i)=>clampGain(v*styleAmount,i));
+ const response=predict(aesthetic);for(let i=0;i<9;i++){desired[i]+=response[i];if(i===4||i===5)desired[i]=Math.max(-.25,desired[i]);if(b[i]<.0015)desired[i]=0;if(dense&&i<2)desired[i]=Math.min(desired[i],.35);if(bright&&i>=6)desired[i]=Math.min(desired[i],.25);}
+ // Preserve the character of confident matches; on ambiguous music use a smaller custom correction.
+ const candidates=[{name:'ORIGINAL',gains:Array(7).fill(0)}];
+ for(const pr of adaptiveProfiles.slice(0,-1))for(const amount of [.25,.5,.75,1])candidates.push({name:pr.name,gains:pr.eq.map((v,i)=>clampGain(v*amount*strength,i))});
+ let custom=Array.from(aesthetic),loss=score(custom);for(const step of [.8,.4,.2,.08])for(let i=0;i<7;i++){const prev=custom[i];let best=prev,bestLoss=loss;for(const sign of [-1,1]){custom[i]=clampGain(prev+sign*step,i);const v=score(custom);if(v<bestLoss){bestLoss=v;best=custom[i]}}custom[i]=best;loss=bestLoss}candidates.push({name:'SUR MESURE',gains:custom});
+ const scored=candidates.map(c=>({...c,loss:score(c.gains)}));let best=scored.reduce((j,c,i)=>c.loss<scored[j].loss?i:j,0);if(scored[0].loss-scored[best].loss<.055||confidence<.15)best=0;
+ // Refine the linear model's winner with the exact native-biquad response.
+ const exactResponse=adaptiveExactEvaluator(sr);const exactScore=g=>{const response=exactResponse(g);let sum=0;for(let i=0;i<9;i++){if(adaptiveCenters[i]>=sr*.47)continue;sum+=scoreWeights[i]*(response[i]-desired[i])**2;if(b[i]<.0015&&response[i]>.15)sum+=response[i]**2*.8}return sum+.16*g.reduce((s,v)=>s+v*v,0)+.20*Math.max(0,-response[4]-.25)**2+.25*Math.max(0,-response[5]-.25)**2+(dense?.7*Math.max(0,response[0]+response[1]-.5)**2:0)};
+ if(best!==0){const refined=scored[best].gains.slice(),baselineExact=exactScore(refined);let exactLoss=baselineExact;
+ for(const step of [.18,.07])for(let i=0;i<7;i++){const prev=refined[i];let chosen=prev;for(const sign of [-1,1]){refined[i]=clampGain(prev+sign*step,i);const loss=exactScore(refined);if(loss<exactLoss-1e-10){chosen=refined[i];exactLoss=loss}}refined[i]=chosen}
+ const approx=score(refined);if(exactLoss<=baselineExact&&approx<=scored[best].loss+.015){scored[best]={...scored[best],gains:refined,loss:approx}}if(exactScore(scored[0].gains)-exactScore(scored[best].gains)<.055)best=0;
+ }
+ // The previous version only searched the approximate winner. Evaluate all 42 curves
+ // with the native response model and keep its old winner as a guaranteed fallback.
+ const originalExact=exactScore(scored[0].gains);
+ let selectedExact=exactScore(scored[best].gains);
+ if(confidence>=.15){
+   const ranked=scored.map((c,i)=>({i,loss:exactScore(c.gains)})).sort((a,b)=>a.loss-b.loss);
+   const seeds=ranked.filter(x=>x.i!==0).slice(0,3);
+   // Include the old winner and refine independent seeds without changing gain limits.
+   if(best!==0&&!seeds.some(x=>x.i===best))seeds.push({i:best,loss:selectedExact});
+   let improved=null;
+   for(const seed of seeds){
+     const g=scored[seed.i].gains.slice();let v=seed.loss;
+     for(const step of [.24,.10,.04])for(let i=0;i<7;i++){
+       const prev=g[i];let chosen=prev;
+       for(const sign of [-1,1]){g[i]=clampGain(prev+sign*step,i);const loss=exactScore(g);if(loss<v-1e-10){chosen=g[i];v=loss}}
+       g[i]=chosen;
+     }
+     const approx=score(g);
+     if(v<selectedExact-1e-8 && originalExact-v>=.055 && approx<=scored[0].loss+1e-10){selectedExact=v;improved={index:seed.i,gains:g,loss:approx};}
+   }
+   if(improved){best=improved.index;scored[best]={...scored[best],gains:improved.gains,loss:improved.loss}}
+ }
+
+ const winner=scored[best];const profile=best===0?'ORIGINAL':style.name!=='EQUILIBRE'&&certainty>.32?style.name:winner.name;
+ return {gains:winner.gains,confidence,profile,best,weights,styleFit:style.name,styleConfidence:certainty,score:originalExact-selectedExact,exactLoss:selectedExact,originalExact,desired,candidates:scored};
+}
+function adaptiveStep(a,b,features={},sr=48000){if(!b||b.length!==9||!Number.isFinite(sr)||sr<8000||sr>384000||!b.every(x=>Number.isFinite(x)&&x>=0)||Math.abs(b.reduce((x,y)=>x+y,0)-1)>.02)return a;const first=a.frames===0;a.frames++;a.longFrames++;let flux=0;for(let i=0;i<9;i++){flux+=Math.abs(b[i]-a.fast[i]);a.fast[i]+=(b[i]-a.fast[i])*(first?1:.18);a.longMean[i]+=(b[i]-a.longMean[i])/Math.min(360,a.longFrames);const d=b[i]-a.mean[i];a.mean[i]+=d*(first?1:a.frames<24?.12:.035);a.variance[i]=first?0:.965*(a.variance[i]+.035*d*d)}a.flux+=((first?0:Math.min(1,flux))-a.flux)*(first?1:.12);for(const k of ['crest','rms','correlation','flatness','peakiness','centroid','rolloff'])if(Number.isFinite(features[k]))a[k]+=(features[k]-a[k])*(first?1:.10);if(Number.isFinite(features.peak))a.peak=Math.max(features.peak,a.peak*.995);if(features.rms>1e-5){const level=20*Math.log10(features.rms);a.levelMin=first?level:Math.min(level,a.levelMin+.03);a.levelMax=first?level:Math.max(level,a.levelMax-.03)}
+ if(a.frames===6||a.frames%4===0){const mixed=Array.from(a.mean,(v,i)=>.85*v+.15*a.fast[i]);const t=adaptiveTargets(mixed,-1,a,sr);a.confidence=t.confidence;a.score=t.score;a.desired=t.desired;a.styleFit=t.styleFit;a.styleConfidence=t.styleConfidence;a.chosenCurve=t.candidates[t.best].name;const name=t.profile;if(a.selected<0){if(a.frames>=6){a.selected=t.best;a.profile=name;a.target=t.gains}}else if(name===a.profile){a.pending=-1;a.pendingFrames=0;a.target=t.gains}else{a.target=t.gains;if(a.pending===name)a.pendingFrames++;else{a.pending=name;a.pendingFrames=1}if(a.pendingFrames>=6){a.selected=t.best;a.profile=name;a.pending=-1;a.pendingFrames=0}}}
+ const warm=a.selected<0?0:Math.min(1,(a.frames-5)/10);for(let i=0;i<7;i++)a.gains[i]+=adaptiveClamp((a.target[i]*warm-a.gains[i])*.12,-.10,.10);return a}
+// RBJ biquad response at the actual sample rate; estimate the cascade peak, not the sum of all boosts.
+function adaptiveCoeffs(i,g,sr){const v=autoCurve[adaptiveKeys[i]],A=10**(g/40),w=2*Math.PI*Math.min(v[0],sr*.49)/sr,c=Math.cos(w),sn=Math.sin(w);if(i!==0&&i!==6){const al=sn/(2*v[2]);return [1+al*A,-2*c,1-al*A,1+al/A,-2*c,1-al/A]}
+ const t=sn*Math.sqrt(2*A),m=A+1,n=A-1;
+ return i===0?[A*(m-n*c+t),2*A*(n-m*c),A*(m-n*c-t),m+n*c+t,-2*(n+m*c),m+n*c-t]:[A*(m+n*c+t),-2*A*(n+m*c),A*(m+n*c-t),m-n*c+t,2*(n-m*c),m-n*c-t];}
+let adaptiveExactRate=0,adaptiveExactGrid=null;
+function adaptiveExactEvaluator(sr){if(adaptiveExactRate!==sr){adaptiveExactRate=sr;adaptiveExactGrid=adaptiveEdges.slice(0,-1).map((lo,i)=>{const hi=Math.min(adaptiveEdges[i+1],sr*.499);return hi<=lo?[]:[.2,.5,.8].map(t=>{const w=2*Math.PI*lo*(hi/lo)**t/sr,c=Math.cos(w),si=Math.sin(w);return [c,si,2*c*c-1,2*si*c]})})}const grid=adaptiveExactGrid,cache=adaptiveKeys.map(()=>new Map()),response=new Float64Array(9);return gains=>{response.fill(0);for(let i=0;i<7;i++){const g=gains[i];if(g===0)continue;let band=cache[i].get(g);if(!band){const [b0,b1,b2,a0,a1,a2]=adaptiveCoeffs(i,g,sr);band=grid.map(points=>{let total=0;for(const [c,si,c2,s2] of points){const num=(b0+b1*c+b2*c2)**2+(b1*si+b2*s2)**2,den=(a0+a1*c+a2*c2)**2+(a1*si+a2*s2)**2;total+=10*Math.log10(Math.max(1e-30,num)/Math.max(1e-30,den))}return points.length?total/points.length:0});cache[i].set(g,band)}for(let j=0;j<9;j++)response[j]+=band[j]}return response}}
+function adaptiveExactBands(gains,sr){return adaptiveExactEvaluator(sr)(gains)}
+// EXTERIEUR: source-aware clarity, no microphone, no automatic loudness boost.
+const outdoorBase=[.3,1,-.8,1.25,1.7,-.5,.9];
+function outdoorState(sr=48000){const a=adaptiveState();a.gains.set(outdoorBase);a.target=outdoorBase.slice();a.profile='EXTERIEUR';a.head=-(adaptivePeak(outdoorBase,sr)+.7);return a}
+function outdoorTargets(b,features={},sr=48000){const confidence=adaptiveClamp((b.filter(x=>x>.008).length-2)/4,0,1)*adaptiveClamp((.88-Math.max(...b))/.28,0,1);const density=adaptiveClamp((b[1]+b[2]-.30)/.36,0,1),thin=adaptiveClamp((.19-b[0]-b[1])/.19,0,1),presence=adaptiveClamp((.25-b[4]-b[5])/.20,0,1),bright=adaptiveClamp((b[6]+b[7]+b[8]-.07)/.16,0,1),air=adaptiveClamp((b[7]+b[8])/.015,0,1);const stable=confidence*(1-.35*adaptiveClamp((features.flux||0)*2,0,1));const delta=[-.20*density,.32*thin-.85*density,-.70*density,.45*presence,.80*presence-.45*bright,-.65*bright,.35*air-.85*bright];const gains=outdoorBase.map((v,i)=>v+stable*delta[i]);if(confidence<.15)return {gains:outdoorBase.slice(),confidence};if(b[7]+b[8]<.004)gains[6]=Math.min(gains[6],.15);if(sr<22000)gains[6]=0;return {gains,confidence}}
+function outdoorStep(a,b,features={},sr=48000){if(!b.every(x=>Number.isFinite(x)&&x>=0)||Math.abs(b.reduce((x,y)=>x+y,0)-1)>.02)return a;const first=a.frames===0;a.frames++;let flux=0;for(let i=0;i<9;i++){flux+=Math.abs(b[i]-a.mean[i]);a.mean[i]+=(b[i]-a.mean[i])*(first?1:.08)}a.flux+=(Math.min(1,flux)-a.flux)*(first?0:.1);for(const k of ['crest','rms','correlation','flatness','peakiness','centroid','rolloff'])if(Number.isFinite(features[k]))a[k]+=(features[k]-a[k])*(first?1:.1);if(Number.isFinite(features.peak))a.peak=Math.max(features.peak,a.peak*.995);if(features.rms>1e-5){const level=20*Math.log10(features.rms);a.levelMin=first?level:Math.min(level,a.levelMin+.03);a.levelMax=first?level:Math.max(level,a.levelMax-.03)}if(a.frames===6||a.frames%4===0){const t=outdoorTargets(a.mean,a,sr);a.confidence=t.confidence;a.target=t.gains;a.chosenCurve='EXTERIEUR ADAPTATIF'}if(a.frames>=6)for(let i=0;i<7;i++)a.gains[i]+=adaptiveClamp((a.target[i]-a.gains[i])*.12,-.08,.08);return a}
+function adaptivePeak(gains,sr=48000){const coeff=gains.map((g,i)=>adaptiveCoeffs(i,g,sr));let peak=0;const top=sr*.499;for(let j=0;j<=96;j++){const f=10*(top/10)**(j/96),w=2*Math.PI*f/sr,c=Math.cos(w),si=Math.sin(w),c2=2*c*c-1,s2=2*si*c;let db=0;for(const [b0,b1,b2,a0,a1,a2] of coeff){const num=(b0+b1*c+b2*c2)**2+(b1*si+b2*s2)**2,den=(a0+a1*c+a2*c2)**2+(a1*si+a2*s2)**2;db+=10*Math.log10(Math.max(1e-30,num)/Math.max(1e-30,den))}peak=Math.max(peak,db)}return peak}
+function adaptiveMeasure(gains,left,right,sr){
+ const c=new Float64Array(35);for(let i=0;i<7;i++){const q=adaptiveCoeffs(i,gains[i],sr),k=i*5;c[k]=q[0]/q[3];c[k+1]=q[1]/q[3];c[k+2]=q[2]/q[3];c[k+3]=q[4]/q[3];c[k+4]=q[5]/q[3]}
+ let peak=0,rawPeak=0,inPower=0,outPower=0,count=0;const z1=new Float64Array(7),z2=new Float64Array(7);
+ for(const channel of [left,right||left]){z1.fill(0);z2.fill(0);const warm=Math.min(1024,channel.length>>2);for(let n=0;n<channel.length;n++){const x=channel[n];let y=x;for(let i=0,k=0;i<7;i++,k+=5){const v=c[k]*y+z1[i];z1[i]=c[k+1]*y-c[k+3]*v+z2[i];z2[i]=c[k+2]*y-c[k+4]*v;y=v}if(n>=warm){peak=Math.max(peak,Math.abs(y));rawPeak=Math.max(rawPeak,Math.abs(x));inPower+=x*x;outPower+=y*y;count++}}}
+ return {peak,rawPeak,ratio:Math.sqrt(outPower/Math.max(1e-12,inPower)),valid:count>0&&inPower>1e-8&&Number.isFinite(peak)&&Number.isFinite(outPower)};
+}
+function adaptiveOutput(a,strength,sr=48000){const scale=adaptiveClamp(strength,0,100)/100,gains=Array.from(a.gains,x=>x*scale),peak=scale&&!(a.measuredReady&&scale===1)?adaptivePeak(gains,sr):0;if(!scale)return {gains,head:0};
+ const rawPeak=Math.max(1e-6,a.peak||0),fallback=-Math.max(0,(peak>.001?peak+.15:0)+Math.max(0,20*Math.log10(rawPeak)));
+ // Observed post-EQ peaks and RMS replace a worst-case static response estimate once available.
+ const head=a.measuredReady&&scale===1?Math.min(0,a.head):fallback;
+ return {gains,head:Math.max(-10,head)};
+}
+function adaptiveUpdateHead(a,l,r,sr){const m=adaptiveMeasure(Array.from(a.gains),l,r,sr);if(!m.valid)return;const first=!a.measuredReady;a.measuredReady=true;a.measuredPeak=first?m.peak:Math.max(m.peak,a.measuredPeak*.992);a.measuredRmsRatio=first?m.ratio:a.measuredRmsRatio+.12*(m.ratio-a.measuredRmsRatio);
+ const peakDb=20*Math.log10(Math.max(1e-6,a.measuredPeak)),loudDb=20*Math.log10(Math.max(1e-6,a.measuredRmsRatio));const target=Math.max(-10,Math.min(0,-.7-peakDb,-Math.max(0,loudDb)*.85));a.head=first?target:target<a.head?target:a.head+Math.min(.055,(target-a.head)*.06);}
+const adaptiveCache=new WeakMap();
+// The worker runs the identical pure DSP analysis, away from the UI thread.
+// A single in-flight snapshot prevents an unbounded queue on slower hardware.
+function adaptiveFrame(state,db,right,leftTime,rightTime,edges,bands,sr,mode){
+ const stats=adaptiveTime(leftTime,rightTime);
+ if(stats.rms<=.0001||!adaptiveRead(db,edges,bands,right,stats))return null;
+ (mode===5?outdoorStep:adaptiveStep)(state,bands,stats,sr);
+ adaptiveUpdateHead(state,leftTime,rightTime,sr);
+ return {state,bands};
+}
+const adaptiveWorkerSource=(()=>{const s=document.currentScript?.textContent||'',lo=s.indexOf('const adaptiveKeys='),hi=s.indexOf('const adaptiveCache=');return lo>=0&&hi>lo?s.slice(lo,hi):''})();
+let adaptiveWorker=null,adaptiveJob=null,adaptiveWorkerDisabled=false,adaptiveJobId=0;
+function adaptiveWorkerFallback(reason){
+ if(adaptiveWorker)adaptiveWorker.terminate();adaptiveWorker=null;adaptiveJob=null;adaptiveWorkerDisabled=true;
+ metrics.autoThread='main fallback';metrics.autoWorkerFallback=String(reason||'worker unavailable');
+}
+function acceptAdaptive(g,a,result){
+ if(!result)return;
+ a.adaptive=result.state;a.bands.set(result.bands);applyAdaptive(g,a.adaptive);
+ if(p.eq===10&&a.file&&a.adaptive.frames>=24&&a.adaptive.frames%20===4)adaptiveCache.set(a.file,{mean:a.adaptive.mean.slice(),longMean:a.adaptive.longMean.slice(),longFrames:a.adaptive.longFrames,gains:a.adaptive.gains.slice(),profile:a.adaptive.profile,confidence:a.adaptive.confidence,selected:a.adaptive.selected});
+ metrics.autoFrames=(metrics.autoFrames||0)+1;metrics.autoBands=Array.from(a.bands,v=>+v.toFixed(4));
+}
+function getAdaptiveWorker(){
+ if(adaptiveWorkerDisabled)return null;if(adaptiveWorker)return adaptiveWorker;
+ if(!adaptiveWorkerSource||typeof Worker!=='function'){adaptiveWorkerFallback('Worker unavailable');return null}
+ let u=null;
+ try{
+ const code=adaptiveWorkerSource+'\n'+adaptiveFrame.toString()+`\nself.onmessage=({data:m})=>{try{const t=performance.now(),result=adaptiveFrame(m.state,m.db,m.right,m.leftTime,m.rightTime,m.edges,new Float64Array(9),m.sr,m.mode);self.postMessage({id:m.id,result,ms:performance.now()-t})}catch(e){self.postMessage({id:m.id,error:String(e?.message||e)})}}`;
+ u=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));const w=new Worker(u);adaptiveWorker=w;
+ w.onmessage=({data:m})=>{if(adaptiveWorker!==w)return;const job=adaptiveJob;if(!job||m.id!==job.id)return;adaptiveJob=null;
+ if(m.error){adaptiveWorkerFallback(m.error);return}const t=performance.now();metrics.autoWorkerComputeMaxMs=Math.max(metrics.autoWorkerComputeMaxMs||0,m.ms||0);metrics.autoWorkerRoundTripMaxMs=Math.max(metrics.autoWorkerRoundTripMaxMs||0,t-job.started);
+ if(graph!==job.g||job.g.auto!==job.a||job.a.adaptive!==job.state||job.a.epoch!==job.epoch||p.eq!==job.mode||!autoCanRun()){metrics.autoWorkerStale=(metrics.autoWorkerStale||0)+1;return}
+ try{acceptAdaptive(job.g,job.a,m.result);metrics.autoWorkerFrames=(metrics.autoWorkerFrames||0)+(m.result?1:0);metrics.autoMaxAnalysisMs=Math.max(metrics.autoMaxAnalysisMs||0,performance.now()-t)}catch(e){adaptiveWorkerFallback(e?.message||e)}
+ };
+ w.onerror=e=>{if(adaptiveWorker===w){e.preventDefault();adaptiveWorkerFallback(e.message)}};
+ w.onmessageerror=()=>{if(adaptiveWorker===w)adaptiveWorkerFallback('message error')};metrics.autoThread='worker';return w;
+ }catch(e){adaptiveWorkerFallback(e?.message||e);return null}finally{if(u)URL.revokeObjectURL(u)}
+}
+function dispatchAdaptive(g,a){
+ if(adaptiveJob){if(performance.now()-adaptiveJob.started<1500){metrics.autoWorkerSkipped=(metrics.autoWorkerSkipped||0)+1;return}adaptiveWorkerFallback('analysis timeout')}
+ const worker=getAdaptiveWorker();
+ if(worker){const id=++adaptiveJobId;adaptiveJob={id,g,a,state:a.adaptive,epoch:a.epoch,mode:p.eq,started:performance.now()};try{worker.postMessage({id,state:a.adaptive,db:a.db,right:a.dbRight,leftTime:a.timeLeft,rightTime:a.timeRight,edges:a.edges,sr:ctx.sampleRate,mode:p.eq});return}catch(e){adaptiveWorkerFallback(e?.message||e)}}
+ acceptAdaptive(g,a,adaptiveFrame(a.adaptive,a.db,a.dbRight,a.timeLeft,a.timeRight,a.edges,a.bands,ctx.sampleRate,p.eq));
+}
+
+function syncAdaptiveUI(){if(p.eq!==10&&p.eq!==5){$('eq').title='';if($('fxStatus').dataset.adaptive){$('fxStatus').textContent='Effets natifs Web Audio · protection dynamique';delete $('fxStatus').dataset.adaptive}}}
+function adaptiveStatus(a){const msg=p.eq===5?(!a||a.frames<10?'EXTERIEUR · ANALYSE…':'EXTERIEUR · ADAPTATIF'):!a||a.frames<10?'AUTO · ANALYSE…':a.confidence<.15?'AUTO · NATUREL (SPECTRE ETROIT)':'AUTO · '+a.profile;$('fxStatus').textContent=msg;$('fxStatus').dataset.adaptive='1';$('eq').title=msg}
+function applyAdaptive(g,a){const out=adaptiveOutput(a,100,ctx.sampleRate);if(p.eq===5&&!a.measuredReady)out.head=-(adaptivePeak(out.gains,ctx.sampleRate)+.7);for(let i=0;i<7;i++)ramp(g[adaptiveKeys[i]].gain,out.gains[i],.18);ramp(g.eqHead.gain,Math.pow(10,out.head/20),out.head<20*Math.log10(Math.max(1e-6,g.eqHead.gain.value))?.035:.22);metrics.autoGains=out.gains.map(v=>+v.toFixed(2));metrics.autoHeadroomDb=+out.head.toFixed(2);metrics.autoProfile=a.profile;metrics.autoConfidence=+a.confidence.toFixed(3);metrics.autoAnalysis={crestDb:+a.crest.toFixed(2),rms:+a.rms.toFixed(5),stereoCorrelation:+a.correlation.toFixed(3),spectralFlux:+a.flux.toFixed(3),flatness:+a.flatness.toFixed(3),peakiness:+a.peakiness.toFixed(2),centroidHz:+a.centroid.toFixed(1),rolloff85Hz:+a.rolloff.toFixed(1),observedLevelRangeDb:+(a.levelMax-a.levelMin).toFixed(2),objectiveImprovement:+a.score.toFixed(3),measuredFilteredPeak:a.measuredReady?+a.measuredPeak.toFixed(4):null,measuredRmsRatio:+a.measuredRmsRatio.toFixed(4),chosenCurve:a.chosenCurve||null,styleFit:a.styleFit||null,styleConfidence:+(a.styleConfidence||0).toFixed(3),desired:a.desired.map(x=>+x.toFixed(2))};adaptiveStatus(a)}
+function autoCanRun(){return !!graph&&(p.eq===10||p.eq===5||p.eq===1)&&!stopped&&!audio.paused&&!document.hidden&&ctx.state==='running'}
+function stopAuto(){const a=graph?.auto;if(!a)return;if(a.timer!==null){clearInterval(a.timer);a.timer=null;a.epoch=(a.epoch||0)+1}if(a.connected){try{graph.source.disconnect(a.stereoInput||a.splitter||a.node)}catch{}a.connected=false}metrics.autoActive=false}
+function resetAuto(){const a=graph?.auto;if(a){a.epoch=(a.epoch||0)+1;a.gains.fill(0);a.adaptive=p.eq===5?outdoorState(ctx.sampleRate):adaptiveState();a.file=null}if(!graph)return;if(p.eq===10||p.eq===5){applyAdaptive(graph,a?.adaptive||(p.eq===5?outdoorState(ctx.sampleRate):adaptiveState()))}else if(p.eq===1)for(const k of ['low','mud','attack','high'])ramp(graph[k].gain,rockCurve[k][1],.12)}
+function adaptiveTrack(a){const file=tracks[current]?.file;if(a.file===file)return;a.file=file;a.adaptive=p.eq===5?outdoorState(ctx.sampleRate):adaptiveState();const saved=p.eq===10&&file&&adaptiveCache.get(file);if(saved){a.adaptive.mean.set(saved.mean);a.adaptive.fast.set(saved.mean);a.adaptive.longMean.set(saved.longMean||saved.mean);a.adaptive.longFrames=saved.longFrames||24;a.adaptive.gains.set(saved.gains);a.adaptive.frames=24;a.adaptive.profile=saved.profile;a.adaptive.confidence=saved.confidence;a.adaptive.selected=saved.selected;a.adaptive.target=Array.from(saved.gains)}}
+function autoTick(){try{autoTickInternal()}catch(e){metrics.autoError=String(e?.message||e);stopAuto();if(graph){configureEQ(graph,p.eq,ramp);$('fxStatus').textContent='Analyse indisponible · filtre de secours';delete $('fxStatus').dataset.adaptive}}}
+function autoTickInternal(){const g=graph,a=g?.auto;if(!autoCanRun()){stopAuto();return}const t=performance.now();a.node.getFloatFrequencyData(a.db);if(p.eq===10||p.eq===5){adaptiveTrack(a);a.right.getFloatFrequencyData(a.dbRight);a.node.getFloatTimeDomainData(a.timeLeft);a.right.getFloatTimeDomainData(a.timeRight);dispatchAdaptive(g,a)}else if(autoBands(a.db,a.edges,a.bands)){const target=rockTargets(a.bands);for(let i=0;i<4;i++){a.gains[i]+=(target[i]-a.gains[i])*.2;const k=['low','mud','attack','high'][i];ramp(g[k].gain,a.gains[i]+rockCurve[k][1],.12)}metrics.autoFrames=(metrics.autoFrames||0)+1;metrics.autoGains=a.gains.map(v=>+v.toFixed(2));metrics.autoBands=Array.from(a.bands,v=>+v.toFixed(4))}metrics.autoMaxAnalysisMs=Math.max(metrics.autoMaxAnalysisMs||0,performance.now()-t)}
+function syncAuto(){if(!autoCanRun()){stopAuto();return}const g=graph,mode=p.eq,full=mode===10||mode===5;if(!g.auto||g.auto.mode!==mode){stopAuto();const node=ctx.createAnalyser();node.fftSize=full?8192:2048;node.smoothingTimeConstant=full?.18:.65;const edges=full?adaptiveEdges:[35,150,350,1200,4000,10000,20000];g.auto={mode,node,db:new Float32Array(node.frequencyBinCount),edges:edges.map(f=>Math.min(node.frequencyBinCount,Math.ceil(f*node.fftSize/ctx.sampleRate))),bands:new Float64Array(edges.length-1),gains:[0,0,0,0],adaptive:mode===5?outdoorState(ctx.sampleRate):adaptiveState(),file:null,connected:false,timer:null}}const a=g.auto;if(full&&!a.splitter){a.stereoInput=ctx.createGain();a.stereoInput.channelCount=2;a.stereoInput.channelCountMode='explicit';a.stereoInput.channelInterpretation='speakers';a.splitter=ctx.createChannelSplitter(2);a.stereoInput.connect(a.splitter);a.right=ctx.createAnalyser();a.right.fftSize=a.node.fftSize;a.right.smoothingTimeConstant=a.node.smoothingTimeConstant;a.dbRight=new Float32Array(a.right.frequencyBinCount);a.timeLeft=new Float32Array(a.node.fftSize);a.timeRight=new Float32Array(a.node.fftSize);a.splitter.connect(a.node,0);a.splitter.connect(a.right,1)}if(!a.connected){g.source.connect(a.stereoInput||a.splitter||a.node);a.connected=true}if(a.timer===null){a.timer=setInterval(autoTick,250);metrics.autoActive=true}}
+// All former three-band manual music presets now use the same seven-band native chain.
+const manualStudioGains={3:[.9,.65,-.65,.45,.6,-.3,1.1],4:[-.6,.15,-1.15,.85,1.75,-.4,1.2],5:outdoorBase,6:[.15,.2,-.25,.25,.4,-.15,.65],11:[1.35,1.1,-.8,.45,.8,-.4,1.3],12:[.2,.35,-.65,.8,1,-.25,.65],13:[.2,.35,-.2,.35,.4,-.55,.3]};
+function manualStudioCurve(id,sr){const gains=manualStudioGains[id];if(!gains)return null;const c={};for(let i=0;i<7;i++){const k=adaptiveKeys[i];c[k]=[autoCurve[k][0],gains[i],autoCurve[k][2]]}c.headroom=10**(-(adaptivePeak(gains,sr)+.7)/20);return c}
+function configureEQ(g,id,set){const c=id===1?rockCurve:id===2?popCurve:id===9?popRockCurve:id===10?autoCurve:manualStudioCurve(id,ctx?.sampleRate||48000),e=eqPresets[id]||eqPresets[0];const smooth=(p,v)=>set(p,v,.045);
+ smooth(g.low.frequency,c?c.low[0]:220);smooth(g.low.gain,c?c.low[1]:e[0]);
+ smooth(g.mid.frequency,c?c.mid[0]:1300);smooth(g.mid.Q,c?c.mid[2]:.8);smooth(g.mid.gain,c?c.mid[1]:e[1]);
+ smooth(g.high.frequency,c?c.high[0]:3200);smooth(g.high.gain,c?c.high[1]:e[2]);
+ for(const k of ['punch','mud','attack','harsh']){const band=c?c[k]:rockCurve[k];smooth(g[k].frequency,band[0]);smooth(g[k].Q,band[2]);smooth(g[k].gain,c?band[1]:0)}
+ smooth(g.eqHead.gain,c?c.headroom:1);
+}
+function outputGain(settings){return settings.volume/100*.82*(parent!==window?parent.shieldMasterLevel?.()??1:1)}
+function updateFx(reverb=false){if(!graph)return;const g=graph;setStemFocus(g.focus,(p.eq===7||p.eq===8)?p.eq:0,ctx);if(g.eqLast!==p.eq){stopAuto();configureEQ(g,p.eq,ramp);g.eqLast=p.eq;resetAuto();syncAuto();syncAdaptiveUI()}if(g.bassLast!==p.bass){configureBass(g,p.bass,ramp);g.bassLast=p.bass}if(g.boostLast!==p.boost){ramp(g.boost.gain,p.boost);g.boostLast=p.boost}const volumeTarget=outputGain(p);if(g.volumeLast!==volumeTarget){ramp(g.volume.gain,volumeTarget);g.volumeLast=volumeTarget}const dynamics=dynamicsSettings(p),prev=g.dynamicsLast||{};for(const [k,v] of Object.entries(dynamics))if(prev[k]!==v)ramp(g.comp[k],v,.045);g.dynamicsLast=dynamics;updateQuality();if(reverb)updateReverb()}
+class ThemeRateCore {
+  constructor(sr){this.sr=sr;this.l=new Int16Array(8);this.r=new Int16Array(8);this.t=new Float64Array(8);this.rate=-1;this.reset()}
+  reset(){this.n=-1;this.next=0;this.write=0;this.read=0;this.prevL=0;this.prevR=0}
+  process(aL,aR,bL,bR,rate){rate=Math.min(this.sr,Math.max(1,rate));if(rate!==this.rate){this.rate=rate;this.step=Math.floor(this.sr*65536/rate);this.delay=Math.ceil(this.step/65536)+1;this.reset()}
+    if(rate>=this.sr){bL.set(aL);bR.set(aR);return}
+    let n=this.n,next=this.next,w=this.write,r=this.read,pl=this.prevL,pr=this.prevR;const step=this.step,delay=this.delay,L=this.l,R=this.r,T=this.t;
+    for(let i=0;i<bL.length;i++){
+      n++;const x=aL[i],y=aR[i],now=n*65536;
+      if(next<=now){const f=n===0?65536:next-(now-65536),g=65536-f,k=w&7;
+        const xl=Math.max(-32768,Math.min(32767,Math.round(x*32768))),xr=Math.max(-32768,Math.min(32767,Math.round(y*32768)));
+        const ql=Math.max(-32768,Math.min(32767,Math.round(pl*32768))),qr=Math.max(-32768,Math.min(32767,Math.round(pr*32768)));
+        L[k]=(ql*g+xl*f)>>16;R[k]=(qr*g+xr*f)>>16;T[k]=next;w++;next+=step;
+      }
+      pl=x;pr=y;const target=(n-delay)*65536;
+      if(target<0){bL[i]=0;bR[i]=0;continue}
+      while(r+1<w&&T[(r+1)&7]<=target)r++;
+      const k=r&7,j=(r+1)&7,f=r+1<w?(target-T[k])/step:0;
+      bL[i]=(L[k]+(L[j]-L[k])*f)/32768;bR[i]=(R[k]+(R[j]-R[k])*f)/32768;
+    }
+    this.n=n;this.next=next;this.write=w;this.read=r;this.prevL=pl;this.prevR=pr;
+  }
+}
+// Shared streaming DSP: no allocations in process(), bounded history, no transport seeks.
+class RemixCore {
+ constructor(sr,seed=0x9e3779b9){this.sr=sr;this.size=2**Math.ceil(Math.log2(sr*.52));this.mask=this.size-1;this.l=new Float32Array(this.size);this.r=new Float32Array(this.size);this.grainL=new Float32Array(Math.ceil(sr*.18));this.grainR=new Float32Array(this.grainL.length);this.seed=seed>>>0||1;this.fastA=1-Math.exp(-1/(sr*.004));this.slowA=1-Math.exp(-1/(sr*.085));this.reset()}
+ reset(){this.pos=0;this.age=0;this.mode=0;this.left=0;this.wait=0;this.deadline=0;this.phase=0;this.mix=0;this.events=0;this.onsetEvents=0;this.kinds=0;this.kind=-1;this.lastSlice=-1;this.fast=0;this.slow=0;this.onsetHold=0;this.dur=0;this.grainN=0;this.grainPos=0;this.grainStep=1;this.sliceLeft=0;this.sliceLen=0;this.oldL=0;this.oldR=0;this.shatterL=0;this.shatterR=0;this.prevWetL=0;this.prevWetR=0;this.maxEventFrames=0}
+ rand(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;this.seed=x>>>0;return this.seed/4294967296}
+ gap(amount,mode){const sr=this.sr;this.wait=Math.round(sr*((mode===6?.095:.14)+(1-amount)*.23+this.rand()*.23));this.deadline=this.wait+Math.round(sr*(.16+this.rand()*(1.85-amount*1.25)));if(this.rand()<.12)this.deadline+=Math.round(sr*(.35+this.rand()*1.25))}
+ beginEvent(pos,mode,amount,onset){const sr=this.sr;let k=Math.floor(this.rand()*5);if(this.kind<0)k=Math.floor(this.rand()*6);else if(k>=this.kind)k++;this.kind=k;this.kinds|=1<<k;this.events++;if(onset)this.onsetEvents++;
+ const sharp=onset||this.fast>this.slow*1.3,span=sharp?.018+this.rand()*.075:.045+this.rand()*.125;
+ this.grainN=Math.max(16,Math.min(this.grainL.length,Math.round(sr*span)));
+ const back=Math.round(sr*(onset?0:this.rand()*.065)),base=(pos+1-back-this.grainN)&this.mask;
+ for(let j=0;j<this.grainN;j++){let i=(base+j)&this.mask;this.grainL[j]=this.l[i];this.grainR[j]=this.r[i]}
+ const seconds=(mode===6?.065:mode===5?.048:.024)+this.rand()*(mode===6?.25:.15)*(.55+.45*amount);
+ this.dur=Math.max(8,Math.round(sr*seconds));this.left=this.dur;this.maxEventFrames=Math.max(this.maxEventFrames,this.dur);this.sliceLeft=0;this.lastSlice=-1;
+ this.shatterL=this.l[pos];this.shatterR=this.r[pos];
+ }
+ beginSlice(mode,amount){const sr=this.sr;this.oldL=this.shatterL;this.oldR=this.shatterR;let k=this.kind;
+ if(mode===6){k=Math.floor(this.rand()*5);if(this.lastSlice<0)k=Math.floor(this.rand()*6);else if(k>=this.lastSlice)k++}
+ this.lastSlice=k;this.kinds|=1<<k;
+ const span=k===0?.004+this.rand()*.026:k===1?.018+this.rand()*.065:k===4?.008+this.rand()*.045:.012+this.rand()*.065;
+ this.sliceLen=Math.min(this.left,Math.max(8,Math.round(sr*span)));this.sliceLeft=this.sliceLen;
+ let step=k===0?1:k===1?-1:k===2?(.48+this.rand()*.35):k===3?(1.4+this.rand()*.8):k===4?(this.rand()<.5?-1.5:1.5):(this.rand()<.5?-1:1)*(.75+this.rand()*.65);
+ if(mode===5)step=-Math.abs(step);this.grainStep=step;
+ // Short stutters stay close to the captured attack; shatter jumps across the captured phrase.
+ this.grainPos=k===0?Math.floor(this.rand()*Math.max(1,this.grainN*.25)):Math.floor(this.rand()*this.grainN);
+ this.swap=mode!==5&&k===4&&this.rand()<.35;this.eventWet=(.65+this.rand()*.35)*Math.min(.91,amount*.99);
+ }
+ process(L,R,mode,amount){mode=mode|0;amount=Math.max(0,Math.min(1,amount));if(!mode||!amount){if(this.mode)this.reset();return}if(mode!==this.mode){this.reset();this.mode=mode;this.gap(amount,mode)}
+ const sr=this.sr,mask=this.mask,l=this.l,r=this.r,warm=Math.round(sr*.26),fade=Math.max(2,Math.round(sr*.0035)),full=Math.min(.92,amount*.95),granular=mode===1||mode===5||mode===6,onsetFrames=Math.round(sr*.06),echoShort=Math.round(sr*.095),echoLong=Math.round(sr*.18),tapeStep=2*Math.PI*.85/sr,robotStep=2*Math.PI*(35+amount*90)/sr;let pos=this.pos,age=this.age,phase=this.phase;
+ for(let i=0;i<L.length;i++){
+  const x=L[i],y=R[i];l[pos]=x;r[pos]=y;let a=x,b=y,w=0;
+  if(granular){const env=(Math.abs(x)+Math.abs(y))*.5;this.fast+=this.fastA*(env-this.fast);this.slow+=this.slowA*(env-this.slow);if(this.onsetHold>0)this.onsetHold--;const onset=this.fast>.008&&this.fast>this.slow*1.65+.005&&!this.onsetHold;if(onset)this.onsetHold=onsetFrames;
+   if(age>=warm){if(!this.left){if(this.wait>0)this.wait--;if(this.deadline>0)this.deadline--;if(this.wait<=0&&this.fast>.006&&(onset||this.deadline<=0)){this.beginEvent(pos,mode,amount,onset)}}
+    if(this.left){if(!this.sliceLeft)this.beginSlice(mode,amount);const n=this.grainN,gp=this.grainPos,idx=Math.floor(gp),j=(idx+1)%n,f=gp-idx;let v=this.grainL[idx]+(this.grainL[j]-this.grainL[idx])*f,u=this.grainR[idx]+(this.grainR[j]-this.grainR[idx])*f;
+     // Wrap and slice boundaries are crossfaded instead of making discontinuous cuts.
+     const edge=Math.min(1,(this.sliceLen-this.sliceLeft)/fade);a=this.oldL+(v-this.oldL)*edge;b=this.oldR+(u-this.oldR)*edge;if(this.swap){const t=a;a=b;b=t}this.shatterL=a;this.shatterR=b;
+     let next=gp+this.grainStep;if(next<0||next>=n){next=(next+n)%n;this.oldL=this.shatterL;this.oldR=this.shatterR;this.sliceLen=this.sliceLeft}
+     this.grainPos=next;w=this.eventWet*Math.min(1,(this.dur-this.left)/fade,(this.left-1)/fade)*Math.min(1,this.fast/.012);
+     this.sliceLeft--;this.left--;if(!this.left)this.gap(amount,mode)
+    }
+   }
+  }else if(age>=warm){
+   if(mode===2){const d=sr*(.023+.010*Math.sin(phase)+.002*Math.sin(phase*7)),k=(pos-Math.floor(d))&mask,j=(k-1)&mask,f=d-Math.floor(d);a=l[k]+(l[j]-l[k])*f;b=r[k]+(r[j]-r[k])*f;w=full;phase+=tapeStep}
+   else if(mode===3){const k=(pos-echoShort)&mask,j=(pos-echoLong)&mask;a=.65*r[k]+.35*l[j];b=.65*l[k]+.35*r[j];w=full*.65}
+   else if(mode===4){const m=Math.sin(phase);a=x*m;b=y*m;w=full;phase+=robotStep}
+  }
+  this.mix+=(w-this.mix)*.22;this.prevWetL+=(a-this.prevWetL)*.75;this.prevWetR+=(b-this.prevWetR)*.75;
+  L[i]=x+(this.prevWetL-x)*this.mix;R[i]=y+(this.prevWetR-y)*this.mix;
+  pos=(pos+1)&mask;age=Math.min(age+1,warm);if(phase>2*Math.PI)phase-=2*Math.PI;
+ }this.pos=pos;this.age=age;this.phase=phase
+ }
+}
+const themeRateCode=ThemeRateCore.toString()+"\n"+RemixCore.toString();
+const workletCode=`${themeRateCode}
+class ShieldRate extends AudioWorkletProcessor{static get parameterDescriptors(){return[{name:'rate',defaultValue:48000,minValue:1000,maxValue:192000,automationRate:'k-rate'},{name:'mode',defaultValue:0,minValue:0,maxValue:6,automationRate:'k-rate'},{name:'intensity',defaultValue:.55,minValue:0,maxValue:1,automationRate:'k-rate'}]}constructor(){super();this.core=new ThemeRateCore(sampleRate);this.remix=new RemixCore(sampleRate,(Math.random()*4294967296)>>>0);this.hadInput=false;this.port.onmessage=e=>{if(e.data==='reset'){this.core.reset();this.remix.reset();this.hadInput=false}}}process(ins,outs,params){const a=ins[0],b=outs[0];if(!b.length)return true;if(!a.length){for(const c of b)c.fill(0);if(this.hadInput){this.core.reset();this.remix.reset();this.hadInput=false}return true}this.hadInput=true;this.core.process(a[0],a[1]||a[0],b[0],b[1],params.rate[0]);this.remix.process(b[0],b[1],params.mode[0],params.intensity[0]);return true}}registerProcessor('shield-rate',ShieldRate)`;
+async function ensureAudio(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio indisponible');ctx=new AC({latencyHint:'playback'});metrics.sampleRate=ctx.sampleRate;metrics.baseLatencyMs=Number.isFinite(ctx.baseLatency)?ctx.baseLatency*1000:null;metrics.outputLatencyMs=Number.isFinite(ctx.outputLatency)?ctx.outputLatency*1000:null;audio.volume=1;const source=ctx.createMediaElementSource(audio),eqHead=ctx.createGain(),punch=ctx.createBiquadFilter(),harsh=ctx.createBiquadFilter(),mud=ctx.createBiquadFilter(),attack=ctx.createBiquadFilter(),low=ctx.createBiquadFilter(),mid=ctx.createBiquadFilter(),high=ctx.createBiquadFilter(),fx=ctx.createGain(),dry=ctx.createGain(),wet=ctx.createGain(),bass=ctx.createBiquadFilter(),bassPunch=ctx.createBiquadFilter(),bassMud=ctx.createBiquadFilter(),bassHead=ctx.createGain(),boost=ctx.createGain(),comp=ctx.createDynamicsCompressor(),volume=ctx.createGain(),gate=ctx.createGain();gate.gain.value=0;mud.type=attack.type=punch.type=harsh.type='peaking';punch.frequency.value=rockCurve.punch[0];punch.Q.value=rockCurve.punch[2];harsh.frequency.value=rockCurve.harsh[0];harsh.Q.value=rockCurve.harsh[2];mud.frequency.value=rockCurve.mud[0];mud.Q.value=rockCurve.mud[2];attack.frequency.value=rockCurve.attack[0];attack.Q.value=rockCurve.attack[2];low.type='lowshelf';low.frequency.value=220;mid.type='peaking';mid.frequency.value=1300;mid.Q.value=.8;high.type='highshelf';high.frequency.value=3200;bass.type='lowshelf';bass.frequency.value=85;bassPunch.type='peaking';bassPunch.frequency.value=120;bassPunch.Q.value=.9;bassMud.type='peaking';bassMud.frequency.value=260;bassMud.Q.value=1.05;wet.gain.value=0;comp.threshold.value=-10;comp.knee.value=18;comp.ratio.value=12;comp.attack.value=.003;comp.release.value=.15;volume.gain.value=outputGain(p);const ratePre=ctx.createGain(),ratePost=ctx.createGain(),rateDry=ctx.createGain(),rateWet=ctx.createGain(),qualityOut=ctx.createGain();rateDry.gain.value=1;rateWet.gain.value=0;const focus=createStemFocus(ctx,source,eqHead);eqHead.connect(low).connect(punch).connect(mud).connect(mid).connect(attack).connect(harsh).connect(high);high.connect(rateDry).connect(qualityOut);high.connect(ratePre).connect(ratePost).connect(rateWet).connect(qualityOut);qualityOut.connect(fx);fx.connect(dry).connect(bass);bass.connect(bassPunch).connect(bassMud).connect(bassHead).connect(boost).connect(comp).connect(volume).connect(gate).connect(ctx.destination);graph={source,focus,eqHead,punch,harsh,mud,attack,low,mid,high,ratePre,ratePost,rateDry,rateWet,qualityOut,rateNode:null,qualityLast:null,fx,dry,wet,bass,bassPunch,bassMud,bassHead,boost,comp,volume,gate,room:null,retiring:null,impulseKey:''};graph.qualityLast=p.quality;updateFx(true);if(ctx.audioWorklet){workletPending=(async()=>{let u;try{u=URL.createObjectURL(new Blob([workletCode],{type:'text/javascript'}));try{await ctx.audioWorklet.addModule(u);metrics.workletModule='blob'}catch(first){await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(workletCode));metrics.workletModule='data'}const rateNode=new AudioWorkletNode(ctx,'shield-rate',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});graph.rateNode=rateNode;rateNode.addEventListener('processorerror',()=>{if(graph?.rateNode===rateNode)recoverWorklets('shield-rate processorerror')});rateNode.parameters.get('rate').value=effectiveRate()||ctx.sampleRate;graph.ratePre.disconnect(graph.ratePost);graph.ratePre.connect(rateNode).connect(graph.ratePost);graph.rateWorkletConnected=true;metrics.rateEngine='Theme Maker Q16 / AudioWorklet';metrics.worklet='actif';graph.qualityLast=null;updateQuality();if(graph.nativeFallback)return;$('fxStatus').textContent='Web Audio natif + fréquence temps réel'}catch(e){recoverWorklets(e)}finally{if(u)URL.revokeObjectURL(u);syncQuality()}})()}else{installFallback();graph.qualityLast=null;updateQuality();syncQuality()}}await ctx.resume();if(workletPending)await workletPending;}
+// Only reflect the setting that changed; full sync remains for reset and startup.
+function syncRoomUI(){const free=p.reverb===4;$('freeRoom').hidden=!free;$('longRow').hidden=free||p.reverb===5||p.reverb===6||p.reverb===7;$('wet').disabled=!free;$('long').disabled=free||p.reverb===5||p.reverb===6||p.reverb===7;for(const k of ['roomSeconds','roomTone','roomPre'])$(k).disabled=!free}
+function syncSetting(k){if(k==='volume')$('volumeVal').textContent=p.volume+'%';else if(k==='wet')$('wetVal').textContent=p.wet+'%';else if(k==='reverb')syncRoomUI();else if(k==='quality')syncQuality()}
+for(const k of ['volume','bass','eq','boost','reverb','wet','long','roomSeconds','roomTone','roomPre','quality'])$(k).addEventListener(k==='long'||$(k).tagName==='SELECT'?'change':'input',()=>{const v=k==='long'?$(k).checked:Number($(k).value);if(p[k]===v)return;p[k]=v;syncSetting(k);if(k==='eq'){syncAdaptiveUI();if(p.eq===10&&!graph)adaptiveStatus(null)}if(!ctx){if(k==='volume')audio.volume=p.volume/100*(parent.shieldMasterLevel?.()??1)}else if(k==='quality')updateQuality();else if(['wet','long','roomSeconds','roomTone','roomPre'].includes(k))updateReverb();else updateFx(k==='reverb');save()});
+for(const k of ['remix','remixAmount'])$(k).addEventListener(k==='remix'?'change':'input',()=>{p[k]=Number($(k).value);syncRemix();syncQuality();updateFx();save()});
+$('folder').onclick=()=>$('folderInput').click();$('files').onclick=()=>$('fileInput').click();for(const k of ['folderInput','fileInput'])$(k).onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=async e=>{e.preventDefault();$('drop').classList.remove('over');const generation=++importGeneration;const items=Array.from(e.dataTransfer.items||[]);const entries=items.map(x=>x.webkitGetAsEntry?.()).filter(Boolean);if(entries.some(x=>x.isDirectory)){const files=[];async function scan(x){if(generation!==importGeneration)return;if(x.isFile){await new Promise(resolve=>x.file(f=>{files.push(f);resolve()},resolve));return}if(x.isDirectory){const reader=x.createReader();while(true){const batch=await new Promise(resolve=>reader.readEntries(resolve,()=>resolve([])));if(!batch.length||generation!==importGeneration)break;for(const child of batch)await scan(child)}}}notice('Lecture du dossier…');for(const x of entries)await scan(x);if(generation===importGeneration)importFiles(files)}else if(generation===importGeneration)importFiles(e.dataTransfer.files)};
+$('play').onclick=toggle;$('stop').onclick=()=>stop();$('next').onclick=()=>startNext(true);$('prev').onclick=previous;$('speedReset').onclick=()=>{stopPitch();setPitch(1)};$('speed').addEventListener('pointerdown',()=>stopPitch());$('speed').addEventListener('input',()=>{stopPitch();setPitch(Number($('speed').value))});audio.addEventListener('ratechange',showActualPitch);$('shuffle').onclick=()=>{p.shuffle=!p.shuffle;history=current<0?[]:[current];historyPos=history.length-1;rebuildOrder(current);syncUI();save()};$('repeat').onclick=()=>{p.repeat=!p.repeat;syncUI();save()};$('reset').onclick=()=>{stopPitch();for(const k of ['speed','bass','eq','boost','reverb','wet','long','roomSeconds','roomTone','roomPre','quality','remix','remixAmount'])p[k]=defaults[k];syncUI();updateFx(true);save()};$('sort').onchange=()=>{p.sort=$('sort').value;filterList();save()};$('search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(filterList,100)};$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();filterList()}});$('list').addEventListener('scroll',scheduleList,{passive:true});$('locateTrack').onclick=locateTrack;if(typeof ResizeObserver==='function')new ResizeObserver(scheduleList).observe($('list'));else window.addEventListener('resize',scheduleList);$('list').onclick=e=>{const b=e.target.closest('button[data-index]');if(b)choose(+b.dataset.index)};
+$('seek').oninput=()=>{seekDragging=true;if(Number.isFinite(audio.duration))$('elapsed').textContent=time(audio.duration*+$('seek').value/1000)};$('seek').onchange=()=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*+$('seek').value/1000;seekDragging=false;updateTime()};$('seek').addEventListener('pointercancel',()=>{seekDragging=false;updateTime()});
+for(const e of ['timeupdate','durationchange','loadedmetadata','seeked','emptied'])audio.addEventListener(e,updateTime);audio.addEventListener('loadedmetadata',applyRate);audio.addEventListener('seeking',()=>{resetQuality();resetAuto();clearReverb();if(graph&&!stopped)updateReverb()});audio.addEventListener('playing',()=>{if(stopped||audio.paused)return;metrics.started++;syncAuto();syncVisual();failed.delete(current);setState('LECTURE');notice('Lecture locale · '+tracks[current]?.name)});audio.addEventListener('pause',()=>{if(!audio.paused||pendingPlay)return;stopVisual();stopAuto();if(!audio.ended){playWanted=false;++playAttempt}if(graph?.gate)graph.gate.gain.setValueAtTime(0,ctx.currentTime);if(!stopped)setState('PAUSE')});audio.addEventListener('waiting',()=>{if(!stopped){stopVisual();stopAuto();metrics.waiting++;setState('BUFFERING')}});audio.addEventListener('stalled',()=>metrics.stalled++);audio.addEventListener('ended',()=>{if(stopped)return;metrics.ended++;if(p.repeat){audio.currentTime=0;playAudio()}else startNext(true)});audio.addEventListener('error',()=>{if(audio.error)handleMediaFailure()});
+let pitchHeld=null,pitchTimer=null;
+function stepPitch(direction){const next=bound(Math.round(p.speed*1000)+25*Math.sign(direction),250,2000)/1000;if(next!==p.speed)setPitch(next)}
+function stopPitch(key=null){if(key!==null&&pitchHeld!==key)return;clearTimeout(pitchTimer);pitchTimer=null;pitchHeld=null;}
+function startPitch(key,direction,step=stepPitch){if(pitchHeld===key)return;stopPitch();pitchHeld=key;step(direction);const interval=key==='arrowleft'||key==='arrowright'?110:200;const repeat=()=>{if(pitchHeld!==key)return;step(direction);pitchTimer=setTimeout(repeat,interval)};pitchTimer=setTimeout(repeat,350)}
+for(const [id,direction] of [['pitchMinus',-1],['pitchPlus',1]]){$(id).addEventListener('click',()=>{stopPitch();stepPitch(direction)});}
+$('qualityUp').onclick=()=>stepQuality(-1);$('qualityDown').onclick=()=>stepQuality(1);
+async function toggleFullscreen(){try{if(parent!==window&&typeof parent.shieldShellFullscreen==='function'){await parent.shieldShellFullscreen(true);return;}if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){notice('Plein écran indisponible : '+e.message,true)}}
+function syncFullscreen(){const on=parent!==window?!!parent.document.fullscreenElement:!!document.fullscreenElement;$('fullscreen').setAttribute('aria-pressed',String(on));$('fullscreen').textContent=on?'[F] QUITTER':'[F] PLEIN ECRAN'}
+$('fullscreen').onclick=toggleFullscreen;document.addEventListener('fullscreenchange',syncFullscreen);window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='shield-fullscreen-change')syncFullscreen();});
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;const k=e.key.toLowerCase(),target=e.target,editing=target?.isContentEditable||/SELECT|TEXTAREA/.test(target?.tagName||'')||(target?.tagName==='INPUT'&&target.id!=='speed');if(editing)return;if(k==='arrowup'||k==='arrowdown'){e.preventDefault();if(!e.repeat)startPitch(k,k==='arrowup'?-1:1,stepQuality);return}if(k==='arrowleft'||k==='arrowright'){e.preventDefault();if(!e.repeat)startPitch(k,k==='arrowleft'?-1:1,stepPitch);return}if(target?.tagName==='BUTTON'||target?.tagName==='INPUT')return;if(e.repeat)return;if(k===' '){e.preventDefault();toggle()}else if(k==='u'){previous()}else if(k==='o'){startNext(true)}else if(k==='s')$('shuffle').click();else if(k==='x')$('repeat').click();else if(k==='b')stop();else if(k==='g'||k==='h'){const m=k==='g'?1:6;p.remix=p.remix===m?0:m;syncRemix();syncQuality();updateFx();save()}});
+window.addEventListener('keyup',e=>stopPitch(e.key.toLowerCase()));window.addEventListener('blur',()=>stopPitch());document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPitch();stopVisual();stopAuto();if(saveTimer!==null)flushPrefs()}else{syncAuto();syncVisual()}});window.addEventListener('pagehide',()=>{if(saveTimer!==null)flushPrefs()});
+try{if('mediaSession'in navigator)for(const [k,fn] of Object.entries({play:()=>{if(audio.paused)toggle()},pause:()=>silence(),previoustrack:previous,nexttrack:()=>startNext(true),stop:()=>stop(),seekto:d=>{if(Number.isFinite(d.seekTime))audio.currentTime=d.seekTime}})){try{navigator.mediaSession.setActionHandler(k,fn)}catch{}}}catch{}
+// Deliberate, silent, local benchmark; never run concurrently with playback.
+let benchRunning=false;
+async function runBenchmark(){if(benchRunning)return;if(!audio.paused||playWanted){notice('Mets la lecture en pause avant le test de performances.');return}const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline){notice('Test hors ligne indisponible.',true);return}benchRunning=true;$('bench').disabled=true;notice('Test local silencieux en cours…');const sr=ctx?.sampleRate||48000,n=sr*2;try{const l=new Float32Array(n),r=new Float32Array(n);for(let i=0;i<n;i++){l[i]=.22*Math.sin(i*.071)+.12*Math.sin(i*.23);r[i]=.22*Math.cos(i*.083)+.12*Math.sin(i*.19)}const results=[];for(const [name,rate,mode] of [['Q16 6 kHz',6000,0],['Adaptive Glitch',sr,1],['Reverse Grains',sr,5],['Buffer Shatter + 6 kHz',6000,6]]){await new Promise(resolve=>setTimeout(resolve,0));const a=new Float32Array(n),b=new Float32Array(n),core=new ThemeRateCore(sr),remix=new RemixCore(sr,123),start=performance.now();for(let i=0;i<n;i+=128){const end=Math.min(n,i+128),x=a.subarray(i,end),y=b.subarray(i,end);core.process(l.subarray(i,end),r.subarray(i,end),x,y,rate);remix.process(x,y,mode,.55)}results.push({name,ms:+(performance.now()-start).toFixed(2),seconds:2,events:remix.events})}for(const [name,profile] of [['Native EQ',0],['CONCERT LIVE',5],['EXTRA LONG',3]]){await new Promise(resolve=>setTimeout(resolve,0));const c=new Offline(2,n,sr),buf=c.createBuffer(2,n,sr);buf.getChannelData(0).set(l);buf.getChannelData(1).set(r);const source=c.createBufferSource();source.buffer=buf;let tail=source;for(const k of ['low','punch','mud','mid','attack','harsh','high']){const f=c.createBiquadFilter(),v=popRockCurve[k];f.type=k==='low'?'lowshelf':k==='high'?'highshelf':'peaking';f.frequency.value=v[0];f.gain.value=v[1];if(v.length>2)f.Q.value=v[2];tail.connect(f);tail=f}let irBuildMs=0;if(profile){const conv=c.createConvolver(),t=performance.now();conv.normalize=false;conv.buffer=makeImpulse(reverbProfiles[profile].seconds*(profile===3?1.4:1),profile,c);irBuildMs=+(performance.now()-t).toFixed(2);tail.connect(conv);tail=conv}tail.connect(c.destination);source.start();const t=performance.now();await c.startRendering();results.push({name,ms:+(performance.now()-t).toFixed(2),seconds:2,irBuildMs})}metrics.benchmark={sampleRate:sr,results,note:'Synthetic 2s main-thread DSP and isolated native offline renders; not real-time CPU load or underrun measurements.'};notice('Test terminé · résultats dans EXPORTER RAPPORT.')}catch(e){notice('Test impossible : '+e.message,true)}finally{benchRunning=false;$('bench').disabled=false}}
+$('bench').onclick=runBenchmark;
+$('report').onclick=()=>{const r={app:'SHIELD DJ Lite Web 1.56 MASTER STUDIO',settings:p,metrics,outputMode:"system-default",context:ctx?.state??'non initialisé',nativeCompressionReductionDb:graph?.comp.reduction??null,note:'Compteurs navigateur uniquement. Les retards de callbacks sont des indices, pas des coupures audibles mesurées. waiting/stalled ne prouvent pas des coupures audibles. Aucun nom de musique ni chemin.',userAgent:navigator.userAgent};const u=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='SHIELD_DJ_Lite_Web_Diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+window.addEventListener('pagehide',()=>{stopPitch();silence();if(adaptiveWorker)adaptiveWorker.terminate();adaptiveWorker=null;adaptiveJob=null;releaseCover();clearReverb();try{localStorage.setItem(prefsKey,JSON.stringify(p))}catch{}revoke()});
+// VISUAL STUDIO: bounded local metadata reads, one current cover and a read-only analysis branch.
+const COVER_LIMIT=4*1024*1024;let coverFallback=$('albumArt').src,coverFiles=new Map();
+let coverUrl=null,coverFile=null,coverGeneration=0,visualNode=null,visualGraph=null,visualData=null,visualRAF=0,visualLast=0,visualAngle=0,visualShake={base:-85,prev:-100,prev2:-100,age:1,pulse:0,sign:1},visualRunning=false,visualBins=null;
+const coverText=(b,i,n)=>String.fromCharCode(...b.subarray(i,i+n));
+function coverMime(b){if(b.length<12)return '';if(b[0]===255&&b[1]===216&&b[2]===255)return 'image/jpeg';if(b[0]===137&&coverText(b,1,3)==='PNG')return 'image/png';if(coverText(b,0,4)==='RIFF'&&coverText(b,8,4)==='WEBP')return 'image/webp';return ''}
+function coverBE(b,o,n=4){if(o<0||o+n>b.length)throw Error('metadata bounds');let v=0;for(let i=0;i<n;i++)v=v*256+b[o+i];return v}
+function coverSync(b,o){if(o+4>b.length)throw Error('metadata bounds');let v=0;for(let i=0;i<4;i++){if(b[o+i]>127)throw Error('invalid synchsafe');v=v*128+b[o+i]}return v}
+function coverUnsync(b){const out=new Uint8Array(b.length);let n=0;for(let i=0;i<b.length;i++){out[n++]=b[i];if(b[i]===255&&b[i+1]===0)i++}return out.subarray(0,n)}
+function coverPicture(b){try{let o=4;const m=coverBE(b,o);o+=4+m;const d=coverBE(b,o);o+=4+d+16;const n=coverBE(b,o);o+=4;if(n>0&&n<=COVER_LIMIT&&o+n<=b.length){const pic=b.subarray(o,o+n);if(coverMime(pic))return pic}}catch{}return null}
+function coverID3(b){const v=b[3],flags=b[5];if(v<2||v>4||(v===2&&(flags&64)))return null;let end=Math.min(b.length,10+coverSync(b,6)),a=b.subarray(10,end),o=0;if(flags&128&&v<4)a=coverUnsync(a);if(flags&64&&v>2)o=v===3?4+coverBE(a,0):coverSync(a,0);let first=null;
+while(o+(v===2?6:10)<=a.length){const h=v===2?6:10,id=coverText(a,o,v===2?3:4);if(!/^[A-Z0-9]+$/.test(id))break;const n=v===2?coverBE(a,o+3,3):v===4?coverSync(a,o+4):coverBE(a,o+4);if(!n||o+h+n>a.length)break;const f=v===2?0:a[o+9];let x=a.subarray(o+h,o+h+n);o+=h+n;if(id!=='APIC'&&id!=='PIC')continue;if(v===3&&(f&224)||v===4&&(f&76))continue;if(v===4&&(f&2||flags&128))x=coverUnsync(x);if(v===4&&(f&1))x=x.subarray(4);let k=1;const enc=x[0];if(enc>3)continue;if(v===2)k+=3;else{while(k<x.length&&x[k])k++;k++}if(k>=x.length)continue;const type=x[k++];if(enc===1||enc===2){while(k+1<x.length&&(x[k]||x[k+1]))k+=2;k+=2}else{while(k<x.length&&x[k])k++;k++}const pic=x.subarray(k);if(coverMime(pic)){if(type===3)return pic;if(!first)first=pic}}return first}
+function coverFLAC(b){let o=4,first=null;while(o+4<=b.length){const t=b[o],n=coverBE(b,o+1,3);o+=4;if(o+n>b.length)break;if((t&127)===6){const x=b.subarray(o,o+n),pic=coverPicture(x);if(pic){if(coverBE(x,0)===3)return pic;if(!first)first=pic}}o+=n;if(t&128)break}return first}
+function coverOgg(b){let o=0,parts=[],length=0,packets=0;while(o+27<=b.length&&coverText(b,o,4)==='OggS'&&packets<4){const n=b[o+26];if(o+27+n>b.length)break;let start=o+27+n;for(let i=0;i<n;i++){const len=b[o+27+i];if(start+len>b.length||length+len>COVER_LIMIT)return null;parts.push(b.subarray(start,start+len));length+=len;start+=len;if(len<255){packets++;const packet=new Uint8Array(length);let off=0;for(const part of parts){packet.set(part,off);off+=part.length}parts=[];length=0;const comment=coverText(packet,0,8)==='OpusTags'||packet[0]===3&&coverText(packet,1,6)==='vorbis';if(comment){const t=new TextDecoder().decode(packet),m=/METADATA_BLOCK_PICTURE=([A-Za-z0-9+/=]+)/i.exec(t);if(m){try{const raw=atob(m[1]);return coverPicture(Uint8Array.from(raw,c=>c.charCodeAt(0)))}catch{}}return null}if(packets>=4)return null}}o=start}return null}
+function parseCover(b){try{const type=coverText(b,0,4);if(type.startsWith('ID3'))return coverID3(b);if(type==='fLaC')return coverFLAC(b);if(type==='OggS')return coverOgg(b)}catch{}return null}
+function indexCoverFiles(files){coverFiles.clear();for(const f of files){if(!/\.(png|jpe?g|webp)$/i.test(f.name)||f.size>COVER_LIMIT)continue;const path=(f.webkitRelativePath||f.name).toLowerCase();coverFiles.set(path.replace(/\.[^.]+$/,''),f)}}
+function sideCover(t){const path=t.path.toLowerCase(),dir=path.slice(0,path.lastIndexOf('/')+1);return coverFiles.get(path.replace(/\.[^.]+$/,''))||coverFiles.get(dir+'cover')||coverFiles.get(dir+'folder')||coverFiles.get(dir+'front')||coverFiles.get(dir+'album')}
+function releaseCover(){coverGeneration++;coverFile=null;if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=null}
+async function syncCover(){const t=tracks[current];if(t?.file===coverFile)return;releaseCover();const gen=coverGeneration,img=$('albumArt');img.src=coverFallback;img.dataset.fallback='true';img.alt='Logo SHIELD DJ Lite';$('visualInfo').textContent='SHIELD · pochette de secours';if(!t)return;coverFile=t.file;
+try{const head=new Uint8Array(await t.file.slice(0,10).arrayBuffer());if(gen!==coverGeneration)return;let max=0;const kind=coverText(head,0,4);if(kind.startsWith('ID3')&&head.length===10){try{max=Math.min(COVER_LIMIT,10+coverSync(head,6))}catch{}}else if(kind==='fLaC'||kind==='OggS')max=COVER_LIMIT;let pic=max?parseCover(new Uint8Array(await t.file.slice(0,max).arrayBuffer())):null;if(gen!==coverGeneration)return;if(!pic){const side=sideCover(t);if(side)pic=new Uint8Array(await side.arrayBuffer())}if(gen!==coverGeneration||!pic)return;const mime=coverMime(pic);if(!mime)return;const u=URL.createObjectURL(new Blob([pic],{type:mime}));const probe=new Image();probe.src=u;try{await probe.decode();if(gen!==coverGeneration||probe.naturalWidth*probe.naturalHeight>16000000){URL.revokeObjectURL(u);return}coverUrl=u;img.src=u;img.dataset.fallback='false';img.alt='Pochette du morceau';$('visualInfo').textContent='POCHETTE LOCALE · '+t.name}catch{URL.revokeObjectURL(u)}}catch{}}
+function visualClear(){const c=$('visualCanvas'),g=c.getContext('2d');if(g)g.clearRect(0,0,c.width,c.height)}
+function stopVisual(){visualRunning=false;if(visualRAF)cancelAnimationFrame(visualRAF);visualRAF=0;if(visualNode&&visualGraph){try{visualGraph.gate.disconnect(visualNode)}catch{}}visualGraph=null;visualLast=0;resetShake(visualShake);visualClear();if(p.visualMode==='shake')$('visualArt').style.transform=''}
+// Beat-reactive displacement: use the measured low band, not volume-dependent fixed gain.
+function resetShake(s){s.base=-85;s.prev=-100;s.prev2=-100;s.age=1;s.pulse=0;s.sign=1}
+function shakeStep(s,bassDb,dt){dt=Math.max(0,Math.min(.1,dt));const db=Number.isFinite(bassDb)?Math.max(-100,Math.min(0,bassDb)):-100;
+ s.age+=dt;s.pulse*=Math.exp(-dt/.09);
+ const rise=db-Math.min(s.prev,s.prev2),excess=db-s.base;s.prev2=s.prev;
+ if(db>-83&&s.age>=.16&&rise>6&&excess>7){const strength=Math.max(.22,Math.min(1,(rise-6)/17+Math.max(0,excess-7)/32));s.pulse=Math.max(s.pulse,strength);s.age=0;s.sign=-s.sign}
+ s.base+=(db-s.base)*(1-Math.exp(-dt/.42));s.prev=db;
+ if(db<=-90){s.pulse*=Math.exp(-dt/.04)}
+ if(s.pulse<.002)s.pulse=0;
+ const ring=Math.cos(s.age*2*Math.PI*7.5),bounce=Math.sin(s.age*2*Math.PI*7.5);
+ return {scale:1+s.pulse*.18,x:s.sign*ring*s.pulse,y:-bounce*s.pulse*.6};
+}
+let shieldWindowVisible=true;
+function visualAllowed(){return shieldWindowVisible&&!!graph&&!!ctx&&ctx.state==='running'&&!stopped&&!audio.paused&&audio.readyState>=2&&!document.hidden&&p.visualMode!=='static'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&$('visualStage').clientHeight>=36}
+function makeVisualBins(sr,n){const bins=[];for(let j=0;j<40;j++){const a=40*Math.pow(400,j/40),b=40*Math.pow(400,(j+1)/40),lo=Math.min(n-1,Math.max(1,Math.floor(a*n*2/sr))),hi=Math.min(n,Math.max(lo+1,Math.ceil(b*n*2/sr)));bins.push([lo,hi])}return bins}
+function resizeVisual(){const c=$('visualCanvas'),stage=$('visualStage'),w=Math.max(1,Math.min(768,stage.clientWidth)),h=Math.max(1,Math.min(384,stage.clientHeight));if(c.width!==w)c.width=w;if(c.height!==h)c.height=h}
+function setVinylExpanded(on){const stage=$('visualStage'),button=$('vinylExpand');on=!!on&&p.visualMode==='vinyl';stage.dataset.expanded=String(on);button.textContent=on?'REDUIRE':'AGRANDIR';button.setAttribute('aria-pressed',String(on))}
+function syncVisual(){const stage=$('visualStage'),mode=p.visualMode,art=$('visualArt');if(stage.dataset.mode!==mode){stopVisual();stage.dataset.mode=mode;setVinylExpanded(false);art.style.transform='';visualAngle=0}if(!visualAllowed()){stopVisual();return}if(mode!=='vinyl'&&visualGraph!==graph){try{if(!visualNode){visualNode=ctx.createAnalyser();}const size=mode==='shake'?(ctx.sampleRate<=48000?1024:2048):2048;if(visualNode.fftSize!==size||!visualData||visualData.length!==visualNode.frequencyBinCount){visualNode.fftSize=size;visualData=new Float32Array(visualNode.frequencyBinCount);visualBins=makeVisualBins(ctx.sampleRate,visualNode.frequencyBinCount)}visualNode.smoothingTimeConstant=mode==='shake'?0:.48;graph.gate.connect(visualNode);visualGraph=graph}catch{stopVisual();return}}resizeVisual();if(!visualRunning){visualRunning=true;visualRAF=requestAnimationFrame(visualTick)}}
+function visualTick(t){visualRAF=0;if(!visualRunning||!visualAllowed()){stopVisual();return}const interval=p.visualMode==='shake'?1000/60:1000/30;if(!visualLast||t-visualLast>=interval-1){const dt=visualLast?Math.min(.1,(t-visualLast)/1000):interval/1000;visualLast=t;const mode=p.visualMode,art=$('visualArt');if(mode==='vinyl'){visualAngle=(visualAngle+dt*60*audio.playbackRate)%360;art.style.transform='translate(-50%,-50%) rotate('+visualAngle+'deg)'}else if(visualNode&&visualData){visualNode.getFloatFrequencyData(visualData);if(mode==='spectrum'){const c=$('visualCanvas'),g=c.getContext('2d');if(g){const w=c.width,h=c.height,bw=w/visualBins.length;g.clearRect(0,0,w,h);for(let j=0;j<visualBins.length;j++){const [lo,hi]=visualBins[j];let db=-100;for(let k=lo;k<hi;k++)db=Math.max(db,visualData[k]);const v=Math.max(0,Math.min(1,(db+82)/72));if(v<=0)continue;const bh=v*h*.64;g.fillStyle='rgba(104,218,250,0.42)';g.fillRect(j*bw+1,h-bh,Math.max(1,bw-2),bh);g.fillStyle='rgba(219,250,255,0.8)';g.fillRect(j*bw+1,h-bh,Math.max(1,bw-2),1)}}}else{let energy=0,n=0;const hz=ctx.sampleRate/visualNode.fftSize;for(let k=Math.max(1,Math.ceil(35/hz));k<=Math.floor(160/hz)&&k<visualData.length;k++){const db=visualData[k];if(Number.isFinite(db))energy+=Math.pow(10,db/10);n++}const bassDb=10*Math.log10(Math.max(1e-10,energy/Math.max(1,n))),motion=shakeStep(visualShake,bassDb,dt),stage=$('visualStage'),limit=Math.min(14,Math.min(stage.clientWidth,stage.clientHeight)*.055);art.style.transform='translate3d('+(motion.x*limit).toFixed(2)+'px,'+(motion.y*limit).toFixed(2)+'px,0) scale('+motion.scale.toFixed(4)+')'}}}visualRAF=requestAnimationFrame(visualTick)}
+// Optional user-supplied artwork, kept in memory only; never uploaded.
+let personalArtUrl=null;
+$('localArtwork').addEventListener('click',()=>{$('localArtworkInput').click()});
+$('localArtworkInput').addEventListener('change',async()=>{const f=$('localArtworkInput').files?.[0];if(!f||!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>COVER_LIMIT)return;try{const bitmap=await createImageBitmap(f);if(bitmap.width*bitmap.height>16000000){bitmap.close();return}bitmap.close();const previous=personalArtUrl;personalArtUrl=URL.createObjectURL(f);coverFallback=personalArtUrl;if($('albumArt').dataset.fallback==='true')$('albumArt').src=coverFallback;if(previous)URL.revokeObjectURL(previous);}catch{}finally{$('localArtworkInput').value='';parent.shieldPickerEnd?.();}});
+$('localArtworkInput').addEventListener('cancel',()=>parent.shieldPickerEnd?.());
+window.addEventListener('pagehide',()=>{if(personalArtUrl)URL.revokeObjectURL(personalArtUrl)},{once:true});
+$('vinylExpand').addEventListener('click',()=>setVinylExpanded($('visualStage').dataset.expanded!=='true'));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('visualStage').dataset.expanded==='true'){e.preventDefault();setVinylExpanded(false)}});
+$('visualMode').addEventListener('change',()=>{p.visualMode=$('visualMode').value;syncVisual();save()});
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>syncVisual()).observe($('visualStage'));else window.addEventListener('resize',syncVisual);try{matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',syncVisual)}catch{}
+
+audio.volume=1;syncUI();updateTrack();filterList();
+
+// SHIELD OS integration 2026-11-28: window visibility and lifecycle only; DSP unchanged.
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='shield-dj-visibility')return;shieldWindowVisible=!!e.data.visible;if(shieldWindowVisible)syncVisual();else stopVisual();});
+window.addEventListener('pointerdown',()=>parent.postMessage({type:'shield-dj-focus'},'*'),true);document.addEventListener('click',e=>{if(e.target.closest('#folder,#files')||e.target.matches('input[type=file]'))parent.shieldPickerStart?.();},true);for(const id of ['folderInput','fileInput']){const el=document.getElementById(id);el.addEventListener('change',()=>parent.shieldPickerEnd?.());el.addEventListener('cancel',()=>parent.shieldPickerEnd?.());}
+window.addEventListener('focus',()=>parent.postMessage({type:'shield-dj-focus'},'*'));
+window.addEventListener('pagehide',()=>{try{flushPrefs();}catch{}}, {once:true});
+window.shieldDJMasterChanged=()=>{if(graph)updateFx();else audio.volume=p.volume/100*(parent.shieldMasterLevel?.()??1);};window.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.repeat&&!e.isComposing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&parent!==window&&!parent.document.fullscreenElement)parent.shieldShellFullscreen?.(false);},true);window.shieldDJDispose=()=>{try{flushPrefs();stopPitch();stopVisual();stopAuto();stop(true);releaseCover();if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});}catch{}};
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='shield-pulse-query')return;parent.postMessage({type:'shield-pulse-dj',token:e.data.token,playing:!audio.paused&&!stopped,visual:!!visualRunning,context:ctx?.state||'non initialisé'},'*');});
+</script></body></html>
