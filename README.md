@@ -6,20 +6,20 @@
 
 SHIELD OS est un environnement de bureau web gratuit créé par [Shield-77](https://github.com/Shield-77), principalement pour les Chromebook scolaires. Il fonctionne depuis un fichier HTML local, sans installation, serveur, compte externe ni droits administrateur. Ce n'est pas un système d'exploitation natif et il ne contourne pas les restrictions de ChromeOS.
 
-## Téléchargements — SHIELD OS 0.13.2
+## Téléchargements : SHIELD OS 0.13.4
 
-> Version expérimentale. Les deux fichiers sont prêts, mais la release n'est pas encore publiée. Les liens directs ci-dessous seront actifs après la publication du tag `0.13.2` et l'ajout des fichiers portant exactement ces noms.
+> Préversion publique expérimentale.
 
 | Fichier | Description |
 | --- | --- |
-| [ShieldOS-0.13.2.html](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.2/ShieldOS-0.13.2.html) | Version autonome : télécharger puis ouvrir dans Chrome. |
-| [ShieldOS-0.13.2-source.zip](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.2/ShieldOS-0.13.2-source.zip) | Archive complète : HTML, sources modifiables, script de construction, crédits et licences. |
+| [ShieldOS-0.13.4.html](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.4/ShieldOS-0.13.4.html) | Version autonome (440 459 octets, environ 430 Kio) : télécharger puis ouvrir dans Chrome. |
+| `ShieldOS-0.13.4-source.zip` | Archive source préparée, contenant le HTML, les sources modifiables, le script de construction, les crédits et les licences. Elle reste à joindre à la release. |
 
 [Voir toutes les releases](https://github.com/Shield-77/Shield-Web-OS/releases)
 
 ## Démarrage
 
-Une fois le HTML disponible, ouvrir le fichier dans Chrome. Appuyer sur Entrée pour lancer le plein écran lorsque le navigateur l'autorise. Ctrl seul ouvre le menu SHIELD ; les combinaisons Ctrl+C, Ctrl+V et Ctrl+S restent disponibles.
+Télécharger le HTML et l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer le plein écran lorsque le navigateur l'autorise. Ctrl seul ouvre le menu SHIELD ; les combinaisons Ctrl+C, Ctrl+V et Ctrl+S restent disponibles.
 
 ## Applications
 
@@ -33,6 +33,26 @@ Une fois le HTML disponible, ouvrir le fichier dans Chrome. Appuyer sur Entrée 
 | SHIELD Pulse | Gestion des fenêtres et activité observable des applications |
 | SHIELD History | Histoire du projet et crédits |
 | SHIELD Guide | Guides rapides, complets et accompagnés, illustrés |
+| SHIELD Slides | Création de diaporamas, transitions, mode présentation et export HTML |
+| SHIELD OS Updater | Vérification des versions GitHub et téléchargement des mises à jour |
+
+## Une histoire qui commence sur Old Nintendo 3DS
+
+À l'origine, je voulais simplement écouter de la musique sur une console portable de 2011.
+
+C'est ainsi qu'est né [SHIELD DJ Lite](https://github.com/Shield-77/Shield-DJ-Lite), un lecteur audio développé en priorité pour les anciennes Nintendo 3DS et leurs 128 Mo de RAM.
+
+Plus tard, face aux restrictions de mon Chromebook, j'ai adapté les concepts et les effets audio de ce lecteur au navigateur avec [SHIELD DJ Lite Web](https://github.com/Shield-77/Shield-DJ-Lite-Web). Cette version web est ensuite devenue le studio audio intégré à SHIELD OS.
+
+Et voilà comment un lecteur MP3 pour Nintendo 3DS a indirectement participé à la naissance d'un environnement de bureau pour Chromebook.
+
+Le Chromebook cible possède 8 Go de RAM. Pourtant, les habitudes d'optimisation acquises sur Old 3DS sont restées : utiliser les API déjà disponibles, éviter les dépendances inutiles, suspendre les visualisations invisibles et ne solliciter les ressources que lorsque c'est nécessaire.
+
+La version 0.13.4 réunit dix applications, des animations de démarrage et d'extinction, un gestionnaire de fenêtres et un studio audio dans un fichier de moins de 450 Ko. Lors d'un premier essai sur mon Chromebook, Chrome indiquait environ 99 Mo de mémoire utilisée. Cette observation ponctuelle n'est pas un benchmark complet et la consommation varie selon les applications ouvertes et les fichiers utilisés.
+
+Tout ça parce que je voulais écouter un MP3.
+
+**Prendre le problème à l'envers.**
 
 ## Matériel cible
 
@@ -50,7 +70,7 @@ ASUS Chromebook CM1406CM4A, MediaTek Kompanio 540, Mali-G57 MC2, 8 Go de RAM, é
 
 ## Sources et construction
 
-Le paquet source préparé contient `src/ShieldOS.template.html`, `src/dj.html` et `build.py`. Une fois le paquet ajouté au dépôt, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`. Python n'est pas nécessaire pour utiliser le HTML final.
+Le paquet source préparé contient `src/ShieldOS.template.html`, `src/dj.html` et `build.py`. Après extraction de l'archive source, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`. Python n'est pas nécessaire pour utiliser le HTML final.
 
 ## Crédits et licences
 
