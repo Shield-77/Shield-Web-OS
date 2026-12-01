@@ -1,0 +1,39 @@
+name: Repair 0.13.44 source archive tag
+on:
+  push:
+    branches:
+      - maintenance/retag-0.13.44
+    paths:
+      - .github/workflows/repair-release-01344.yml
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify target and repair only the release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          old=ef3e74a30cfad480d2ba6aa18e726d491c545356
+          target=86c7ccb94a296525cd5fddb8e9983a93602b3ec3
+          ref=refs/tags/0.13.44
+          expected=3ddeb5ba90feaf37ee7488e15ab094724c4b7cf6ed266e4468b1af286341c341
+          git fetch origin main
+          git merge-base --is-ancestor "$old" "$target"
+          test "$(git rev-parse origin/main)" = "$target"
+          test "$(git show "$target:ShieldOS.html" | sha256sum | cut -d' ' -f1)" = "$expected"
+          git archive "$target" | tar -x -C "$(mktemp -d)" 
+          actual="$(git ls-remote --refs origin "$ref" | cut -f1)"
+          if [ "$actual" = "$target" ]; then
+            echo "Tag is already correct."
+          else
+            test "$actual" = "$old"
+            git push --force-with-lease="$ref:$old" origin "$target:$ref"
+          fi
+          test "$(git ls-remote --refs origin "$ref" | cut -f1)" = "$target"
+          echo "Verified release tag points to exact synchronized source commit $target"
