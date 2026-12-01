@@ -43,7 +43,7 @@ Pourquoi avoir un ordinateur aussi capable pour ne presque rien en faire ?
 
 SHA-256 du HTML officiel 0.13.44 : `3ddeb5ba90feaf37ee7488e15ab094724c4b7cf6ed266e4468b1af286341c341`.
 
-**Attention aux archives automatiques de GitHub :** le tag de release `0.13.44` a été créé avant la synchronisation des sources et pointe encore sur la révision 0.13.5. Pour les sources corrigées de la 0.13.44, utiliser le ZIP de `main` ci-dessus et vérifier le SHA-256 du HTML. Le fichier HTML attaché à la release est bien la 0.13.44.
+**Sources reproductibles de la 0.13.44 :** [archive du commit de synchronisation](https://github.com/Shield-77/Shield-Web-OS/archive/b721c39fc0d5374bb7673df192606e4ca9baad95.zip). Le ZIP de `main` évolue avec le développement ; pour vérifier une archive historique, reconstruire le HTML avec `python3 build.py --check` et comparer son SHA-256 à celui indiqué ci-dessus.
 
 **Avant une mise à jour :** exporter les documents Writer et Slides et, lorsque disponible, une sauvegarde SHIELD Recovery. Le stockage d'un fichier HTML local peut être isolé selon son chemin dans Chrome. Ne pas supprimer l'ancien fichier avant d'avoir vérifié la migration des données.
 
