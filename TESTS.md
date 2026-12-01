@@ -1,4 +1,15 @@
-# Validation de SHIELD OS 0.13.5
+# Validation de SHIELD OS
+
+## Synchronisation des sources 0.13.44 (1er décembre 2026)
+
+- Fichier autonome officiel : 646 693 octets ; SHA-256 : `3ddeb5ba90feaf37ee7488e15ab094724c4b7cf6ed266e4468b1af286341c341`, identique à l'empreinte publiée par GitHub Releases.
+- Le HTML exact de la release a été séparé en modèle OS et lecteur DJ 1.59. Reconstruction locale à partir des deux composants : égalité octet pour octet avec le HTML distribué.
+- Syntaxe JavaScript des scripts OS et DJ : `node --check` réussi.
+- Les trois blobs Git créés ont les mêmes empreintes Git que les fichiers reconstruits localement.
+- La release publique annonce des essais de développement sur Slides, audio, paroles et fenêtres, ainsi que l'approbation de SHAKE par le créateur sur ASUS CM14. Ces essais n'ont pas été réexécutés lors de cette synchronisation documentaire. Aucune nouvelle mesure de performance ni garantie d'absence de bugs n'est revendiquée.
+- Les notes historiques ci-dessous restent attachées à leur version ; elles ne constituent pas une nouvelle campagne de tests 0.13.44.
+
+## Archive des validations 0.13.5
 
 ## Contrôles de publication
 

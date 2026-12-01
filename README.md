@@ -30,15 +30,20 @@ Pourquoi avoir un ordinateur aussi capable pour ne presque rien en faire ?
 
 **Prendre le problème à l'envers.**
 
-## Téléchargements : SHIELD OS 0.13.5
+## Téléchargements : SHIELD OS 0.13.44
 
-> Préversion publique expérimentale. Le code de la 0.13.5 est disponible sur la branche principale. Les fichiers de release sont disponibles sur la page Releases une fois le tag publié.
+> Version publique du 30 novembre 2026. Le HTML autonome et les sources de la branche principale sont synchronisés avec la release 0.13.44.
 
 | Fichier | Description |
 | --- | --- |
-| [ShieldOS.html (0.13.5)](https://raw.githubusercontent.com/Shield-77/Shield-Web-OS/main/ShieldOS.html) | Version autonome : enregistrer le fichier (555 375 octets pour la 0.13.5), puis l'ouvrir dans Chrome. |
+| [Télécharger SHIELD OS 0.13.44](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.44/ShieldOS-0.13.44.html) | Version autonome officielle (646 693 octets, environ 632 Kio). Enregistrer le fichier puis l'ouvrir dans Chrome. |
+| [ShieldOS.html (main)](https://raw.githubusercontent.com/Shield-77/Shield-Web-OS/main/ShieldOS.html) | HTML autonome reconstruit à partir des sources du dépôt. |
 | [Code source (ZIP de main)](https://github.com/Shield-77/Shield-Web-OS/archive/refs/heads/main.zip) | Sources modifiables, HTML autonome, script de construction, crédits et licences. |
-| [Releases officielles](https://github.com/Shield-77/Shield-Web-OS/releases) | Versions numérotées et archives source correspondant à chaque tag. |
+| [Releases officielles](https://github.com/Shield-77/Shield-Web-OS/releases) | Versions numérotées et fichiers HTML de distribution. |
+
+SHA-256 du HTML officiel 0.13.44 : `3ddeb5ba90feaf37ee7488e15ab094724c4b7cf6ed266e4468b1af286341c341`.
+
+**Attention aux archives automatiques de GitHub :** le tag de release `0.13.44` a été créé avant la synchronisation des sources et pointe encore sur la révision 0.13.5. Pour les sources corrigées de la 0.13.44, utiliser le ZIP de `main` ci-dessus et vérifier le SHA-256 du HTML. Le fichier HTML attaché à la release est bien la 0.13.44.
 
 **Avant une mise à jour :** exporter les documents Writer et Slides et, lorsque disponible, une sauvegarde SHIELD Recovery. Le stockage d'un fichier HTML local peut être isolé selon son chemin dans Chrome. Ne pas supprimer l'ancien fichier avant d'avoir vérifié la migration des données.
 
@@ -61,9 +66,28 @@ Télécharger le HTML et l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer l
 | SHIELD Slides | Édition visuelle, transitions, présentation plein écran, exports HTML, PPTX et ODP |
 | SHIELD OS Updater | Vérification des versions GitHub et téléchargement des mises à jour |
 
-## Nouveautés de la 0.13.5
+## Nouveautés de la 0.13.44
 
-Cette préversion regroupe les révisions de développement postérieures à la 0.13.4. Les numéros internes 0.13.6 à 0.13.12 ne sont pas des releases publiques.
+Cette version rassemble les développements depuis la release publique 0.13.35. Voir les [notes de release complètes](https://github.com/Shield-77/Shield-Web-OS/releases/tag/0.13.44).
+
+### SHIELD Slides
+
+- 29 transitions classiques, 3D et GOOFY (hors option sans animation), avec entrée et sortie indépendantes, durée de 200 ms à 7 s, aperçu et application à toutes les diapositives.
+- Avion et papillon en papier, cube, portes, livre, tunnel, accordéon, éventail, tire-bouchon, boomerang, trampoline et Méga tournant. Les bruitages expérimentaux ont été retirés.
+- Amélioration du placement/redimensionnement des images, visibilité indépendante du titre et de la description, annulation Ctrl+Z ou Alt+Suppr, gestion bornée de l'historique et du plein écran.
+- Transitions préservées dans les exports HTML autonomes ; elles ne sont pas reproduites dans les exports PPTX/ODP.
+
+### SHIELD DJ Lite Web 1.59
+
+- Moteur [1.59](https://github.com/Shield-77/Shield-DJ-Lite-Web/releases/tag/v1.59), pitch et vitesse liés, sans moteur supplémentaire gourmand.
+- Optimisation du pitch, de la bibliothèque, des métadonnées MP3 partagées entre paroles et pochettes, de la synchronisation des paroles et de la gestion des ressources.
+- Profils CHAMBRE / PETITE PIÈCE, STUDIO, CONCERT LIVE, BACKROOMS, égaliseur AUTO, basses et Glitch Lab conservés.
+- Mode SHAKE approuvé par le créateur sur ASUS CM14, selon la validation de la release.
+- Volume système, préférences par profil, lecture en fenêtre réduite, visualisations suspendues hors de vue, nettoyage à la fermeture.
+
+## Historique : nouveautés de la 0.13.5
+
+Cette section conserve les informations historiques et les validations ciblées de la 0.13.5 ; elle ne décrit pas à elle seule la version actuelle.
 
 ### Bureautique
 
@@ -114,7 +138,7 @@ Et voilà comment un lecteur MP3 pour Nintendo 3DS a indirectement participé à
 
 Le Chromebook cible possède 8 Go de RAM. Pourtant, les habitudes d'optimisation acquises sur Old 3DS sont restées : utiliser les API déjà disponibles, éviter les dépendances inutiles, suspendre les visualisations invisibles et ne solliciter les ressources que lorsque c'est nécessaire.
 
-La version 0.13.4 réunit dix applications, des animations de démarrage et d'extinction, un gestionnaire de fenêtres et un studio audio dans un fichier de moins de 450 Ko. Lors d'un premier essai sur mon Chromebook, Chrome indiquait environ 99 Mo de mémoire utilisée. Cette observation ponctuelle n'est pas un benchmark complet et la consommation varie selon les applications ouvertes et les fichiers utilisés.
+À l'époque de la version 0.13.4, SHIELD OS réunissait dix applications, des animations de démarrage et d'extinction, un gestionnaire de fenêtres et un studio audio dans un fichier de moins de 450 Ko. Lors d'un premier essai sur mon Chromebook, Chrome indiquait environ 99 Mo de mémoire utilisée. Cette observation ponctuelle n'est pas un benchmark complet et la consommation varie selon les applications ouvertes et les fichiers utilisés.
 
 Tout ça parce que je voulais écouter un MP3.
 
@@ -136,13 +160,13 @@ ASUS Chromebook CM1406CM4A, MediaTek Kompanio 540, Mali-G57 MC2, 8 Go de RAM, é
 
 ## Sources et construction
 
-Le dépôt contient `src/ShieldOS.template.html`, `src/dj.html` et `build.py`. Après extraction de l'archive source, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`. Python n'est pas nécessaire pour utiliser le HTML final.
+Le dépôt contient [le modèle OS](src/ShieldOS.template.html), [le moteur DJ intégré](src/dj.html) et [build.py](build.py). Après extraction de l'archive source de main, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`, ou `python3 build.py --check` pour vérifier que le HTML correspond exactement aux sources sans l'écraser. Python n'est pas nécessaire pour utiliser le HTML final. Les contrôles de synchronisation sont documentés dans [TESTS.md](TESTS.md).
 
 ## Crédits et licences
 
 - **Shield-77 / SHIELD Technologies** : concept, identité visuelle, direction, fonctionnalités, expérimentations et tests sur matériel réel.
 - **ChatGPT et OpenAI Codex** : assistance à la programmation, aux corrections et à la documentation.
-- [SHIELD DJ Lite Web](https://github.com/Shield-77/Shield-DJ-Lite-Web) : moteur audio intégré, version 1.56 MASTER STUDIO, adapté au gestionnaire de fenêtres, au volume système et à la visibilité.
+- [SHIELD DJ Lite Web](https://github.com/Shield-77/Shield-DJ-Lite-Web) : moteur audio intégré, version 1.59, adaptée au gestionnaire de fenêtres, au volume système et à la visibilité.
 - [SHIELD DJ Lite](https://github.com/Shield-77/Shield-DJ-Lite) et [SHIELD Theme Maker](https://github.com/Shield-77/Shield-Theme-Maker) : provenance de concepts audio et de l'algorithme de rééchantillonnage Q16 PCM16, selon les crédits amont.
 - **LibreOffice** : utilisé uniquement pour vérifier l'ouverture des exports DOCX, ODT, PPTX et ODP. Aucun composant ni code LibreOffice ou Microsoft Office n'est intégré.
 - API natives HTML, CSS, JavaScript, Canvas et Web Audio : fournies par le navigateur, non redistribuées.

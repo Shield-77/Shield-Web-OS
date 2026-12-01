@@ -9,3 +9,9 @@
 - LibreOffice : outil externe de validation des exports DOCX, ODT, PPTX et ODP ; aucun code ni composant LibreOffice intégré.
 - Exports OOXML et OpenDocument : génération XML/ZIP dans SHIELD ; aucun composant Microsoft Office intégré.
 - Lyrics Studio : code de lecture locale des métadonnées et fichiers de paroles ; aucun morceau ni texte de chanson de test redistribué.
+
+## Révision 0.13.44
+- Moteur intégré : [SHIELD DJ Lite Web 1.59](https://github.com/Shield-77/Shield-DJ-Lite-Web/releases/tag/v1.59), adapté aux fenêtres, au volume système et aux profils de SHIELD OS.
+- Shield-77 : conception, profils audio personnalisés, direction créative et essais sur le Chromebook cible.
+- ChatGPT : assistance aux optimisations, transitions de Slides, corrections et tests de développement.
+- Notices historiques amont conservées sans modification dans `upstream/` ; les modifications plus récentes du DJ sont également documentées dans l'en-tête SPDX de `src/dj.html`. Le visuel de secours de la distribution OS reste un SVG original ; l'import de pochettes demeure local.
