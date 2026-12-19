@@ -1,3 +1,26 @@
+# SHIELD OS Web 0.14.46 — Les expressions de Shieldun
+
+Quand Chrome quitte le plein écran en plein travail, Shieldun pousse enfin le soupir qui va avec son « Pfiou… ». Depuis la [0.14.44](https://github.com/Shield-77/Shield-Web-OS/releases/tag/0.14.44), son visage change selon la situation. **Les 33 répliques et les 7 réponses cachées sont restées mot pour mot les mêmes.**
+
+![Les onze expressions de Shieldun](https://raw.githubusercontent.com/Shield-77/Shield-Web-OS/0.14.46/docs/shieldun.png)
+
+- **11 expressions** pour les notifications, les erreurs, le retour au plein écran et la recherche du menu SHIELD. Essayez de chercher `callie` puis `windows`.
+- **3 poses** pour l’activation, le redémarrage et l’arrêt. Chaque notification garde son expression quand plusieurs messages se suivent.
+- **Un HTML plus léger.** Les dessins tiennent sur deux planches intégrées, sans téléchargement supplémentaire. Le fichier passe de 799 460 à **798 828 octets**, soit 632 octets de moins.
+- **Sources modifiables.** Les deux planches PNG sont dans `src/`. Le script de construction les intègre automatiquement. Un test vérifie les textes et les réactions de Shieldun.
+
+## Mise à jour
+
+Téléchargez **ShieldOS-0.14.46.html** pour lancer SHIELD OS dans Chrome. Gardez votre ancien fichier et exportez vos documents, votre sauvegarde Recovery et votre espace Explorer avant de changer de version. Chrome peut associer le stockage local au chemin du HTML. L’archive `.shieldspace` est indépendante de Recovery et non chiffrée.
+
+Le ZIP **ShieldOS-0.14.46-source.zip** contient les sources, les sprites, les licences et les tests. Après extraction, lancez `python3 build.py --check` pour vérifier le HTML et `node tests/shieldun.cjs` pour tester les réactions.
+
+SHA-256 du HTML — `d6b14d38a00b2ca9ab2c41fa7a849eea4475ed8379d2a13f269b87c6caf1264e`
+
+[Comparer les versions](https://github.com/Shield-77/Shield-Web-OS/compare/0.14.44...0.14.46) · [Détail des tests](https://github.com/Shield-77/Shield-Web-OS/blob/0.14.46/TESTS.md)
+
+---
+
 # SHIELD OS Web 0.14.44 — Explorer et Shieldun
 
 Depuis la [0.13.44](https://github.com/Shield-77/Shield-Web-OS/releases/tag/0.13.44), SHIELD OS passe de **10 à 15 applications**. On peut maintenant ouvrir un dossier dans Explorer, écouter ses morceaux dans Media Player ou DJ Lite, puis retoucher une image et l’envoyer dans Writer ou Slides. Tout tient dans un seul fichier HTML de **781 Kio**.

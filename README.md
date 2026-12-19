@@ -30,21 +30,29 @@ Pourquoi avoir un ordinateur aussi capable pour ne presque rien en faire ?
 
 **Prendre le problème à l'envers.**
 
-## Télécharger SHIELD OS 0.14.44
+## Télécharger SHIELD OS 0.14.46
 
-[**Télécharger le HTML autonome**](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.14.44/ShieldOS-0.14.44.html) · [Sources de la 0.14.44 (ZIP)](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.14.44/ShieldOS-0.14.44-source.zip) · [Toutes les versions](https://github.com/Shield-77/Shield-Web-OS/releases)
+[**Télécharger le HTML autonome**](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.14.46/ShieldOS-0.14.46.html) · [Sources de la 0.14.46 (ZIP)](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.14.46/ShieldOS-0.14.46-source.zip) · [Toutes les versions](https://github.com/Shield-77/Shield-Web-OS/releases)
 
-La version publique du 19 décembre 2026 réunit **15 applications** dans un fichier de 799 460 octets, soit environ 781 Kio. Le ZIP contient le modèle OS, le lecteur DJ, le HTML reconstruit, le script de construction, les crédits et les licences.
+La version publique du 19 décembre 2026 réunit **15 applications** dans un fichier de 798 828 octets, soit environ 780 Kio. Le ZIP contient le modèle OS, le lecteur DJ, les sprites de Shieldun, le HTML reconstruit, le script de construction, les crédits et les licences.
 
-SHA-256 du HTML — `f2c6803cdd5ef5a1dd2e1100de64b70222e0ac9c2806557412de48a7abfa86a4`
+SHA-256 du HTML — `d6b14d38a00b2ca9ab2c41fa7a849eea4475ed8379d2a13f269b87c6caf1264e`
 
 **Avant la mise à jour**, exportez vos documents et votre sauvegarde Recovery depuis l’ancienne version. Chrome peut isoler les données selon le chemin du fichier HTML. Gardez l’ancien fichier jusqu’à ce que vous ayez vérifié vos données. Si vous utilisez déjà Explorer, exportez aussi votre disque virtuel en `.shieldspace`. Cette archive distincte de Recovery n’est pas chiffrée.
 
-## Ce qui change depuis la 0.13.44
+## Les expressions de Shieldun
+
+![Les onze expressions de Shieldun](docs/shieldun.png)
+
+Dans la 0.14.46, Shieldun réagit aux notifications, aux erreurs et à vos recherches avec **11 expressions**. Il a aussi trois poses pour l’activation, le redémarrage et l’arrêt. Les 33 répliques et les sept réponses cachées de la 0.14.44 sont intactes. Essayez de chercher `callie` dans le menu SHIELD.
+
+Les sprites sont intégrés au HTML. La version complète pèse 632 octets de moins que la 0.14.44. Vous pouvez activer ou désactiver Shieldun dans le menu SHIELD pour chaque profil.
+
+[Lire le changelog complet](CHANGELOG.md) · [Consulter les sources de la 0.14.46](https://github.com/Shield-77/Shield-Web-OS/tree/0.14.46)
+
+## Nouveautés de la série 0.14
 
 Explorer permet de parcourir un dossier local en lecture seule et de partager sa musique avec Media Player et DJ Lite. Photo Studio envoie les images retouchées vers Writer ou Slides. Developer Studio et App Center complètent le bureau pour écrire et lancer des applications HTML. Writer ouvre désormais les fichiers ODT compatibles et Shieldun peut accompagner vos notifications.
-
-[Lire le changelog complet](CHANGELOG.md) · [Consulter les sources de cette version](https://github.com/Shield-77/Shield-Web-OS/tree/0.14.44)
 
 ## Démarrage
 
@@ -164,7 +172,15 @@ ASUS Chromebook CM1406CM4A, MediaTek Kompanio 540, Mali-G57 MC2, 8 Go de RAM, é
 
 ## Sources et construction
 
-Le dépôt contient [le modèle OS](src/ShieldOS.template.html), [le moteur DJ intégré](src/dj.html) et [build.py](build.py). Après extraction de l’archive des sources, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`, ou `python3 build.py --check` pour vérifier que le HTML correspond exactement aux sources sans l'écraser. Python n'est pas nécessaire pour utiliser le HTML final. Les contrôles de synchronisation sont documentés dans [TESTS.md](TESTS.md).
+[Le modèle OS](src/ShieldOS.template.html), [DJ Lite](src/dj.html) et les deux planches PNG sont assemblés par [build.py](build.py). Python et Node.js servent au développement. Seul le fichier HTML est nécessaire pour utiliser SHIELD OS.
+
+| Commande à la racine du dépôt | Fonction |
+| --- | --- |
+| `python3 build.py` | Reconstruire `ShieldOS.html` à partir de `src/` |
+| `python3 build.py --check` | Vérifier le HTML octet par octet sans l’écraser |
+| `node tests/shieldun.cjs` | Vérifier les répliques, les notifications, la recherche et le retour au plein écran |
+
+Pour modifier Shieldun, gardez les [11 visages](src/shieldun-faces.png) sur une colonne de cases de 24 × 24 pixels et les [3 poses](src/shieldun-poses.png) sur une colonne de cases de 36 × 36 pixels. L’ordre des cases de haut en bas correspond aux réactions définies dans le modèle OS. [Détail des tests](TESTS.md).
 
 ## Crédits et licences
 

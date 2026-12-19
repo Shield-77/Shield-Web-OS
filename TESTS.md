@@ -1,5 +1,12 @@
 # Validation de SHIELD OS
 
+## Version publique 0.14.46 — 19 décembre 2026
+
+- `python3 build.py --check` contrôle les dimensions des deux planches de sprites puis compare le résultat de la construction à `ShieldOS.html`. Le HTML fait 798 828 octets, soit 632 de moins que la 0.14.44.
+- `node tests/shieldun.cjs` compare l’empreinte des 33 répliques et des 7 réponses cachées à celle de la 0.14.44. Le test vérifie les visages associés aux notifications, la recherche, la sortie du plein écran et la désactivation de Shieldun avec une interface simulée. Il utilise uniquement les modules standard de Node.js.
+- Les contrôles complémentaires ont porté sur les poses de fermeture et de redémarrage, la détection des fichiers ODT et ShieldSlides, le tri de 130 pistes synthétiques et la reconnaissance des deux noms de téléchargement par l’Updater.
+- Le rendu sur ChromeOS et les performances sur le Chromebook n’ont pas été mesurés pour cette version.
+
 ## Version publique 0.14.44 — 19 décembre 2026
 
 - Le HTML de référence de la 0.13.44 correspond à l’empreinte de la précédente release. La comparaison des registres donne dix applications en 0.13.44 et quinze en 0.14.44.

@@ -14,3 +14,7 @@ Révision publique 0.13.44 (30/11/2026) : moteur DJ Lite Web 1.59, optimisations
 ## Révision publique 0.14.44 du 19 décembre 2026
 
 Ajout de l’espace personnel, de cinq applications et de Shieldun. Le lecteur DJ Lite Web 1.59 partage sa bibliothèque avec Explorer. Le lecteur multimédia reprend les lecteurs de métadonnées de DJ Lite sous GPL-3.0-only. Les notices et licences d’origine sont conservées.
+
+## Révision 0.14.46
+
+La révision du 19 décembre 2026 ajoute les expressions de Shieldun et intègre ses deux planches PNG pendant la construction du HTML. Le lecteur DJ Lite 1.59 et les notices de licence amont restent inchangés.

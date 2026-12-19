@@ -20,3 +20,7 @@
 
 - Shieldun provient du personnage de SHIELD LUCIOLE 1.5.2 de Shield-77. Les portraits en pixel art sont intégrés au HTML.
 - Media Player reprend les fonctions de lecture de métadonnées de SHIELD DJ Lite Web. Les crédits et les licences amont restent dans `upstream/`.
+
+## Révision 0.14.46
+
+Les onze visages et les trois poses reprennent le pixel art de Shieldun dans SHIELD LUCIOLE 1.5.2 de Shield-77. Les planches modifiables sont dans `src/shieldun-faces.png` et `src/shieldun-poses.png`.
