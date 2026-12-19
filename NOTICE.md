@@ -10,3 +10,7 @@ Révision 0.13.3 : actualisation de SHIELD History.
 Révision publique 0.13.5 (29/11/2026) : révisions internes regroupées, éditeurs visuels Writer/Slides, exports PPTX/ODP locaux, Recovery, gestion des profils, apparence, optimisations, nouveau preset de réverbération STUDIO, ancien preset renommé CHAMBRE / PETITE PIÈCE, correctif de focus et lecteur de paroles locales. Algorithmes DSP inchangés. Aucun composant Microsoft Office ou LibreOffice intégré ; aucun fichier audio, paroles musicales ou document privé de test distribué. Les notices de licence existantes sont conservées.
 
 Révision publique 0.13.44 (30/11/2026) : moteur DJ Lite Web 1.59, optimisations audio et paroles, catalogue de transitions Slides, historique et exports HTML autonomes. Sources synchronisées le 01/12/2026 à partir du HTML officiel, sans modification de son contenu. Les notices amont historiques sont conservées ; les révisions du lecteur jusqu'à la 1.59 figurent dans son en-tête source. Les crédits et conditions de licence existants restent applicables.
+
+## Révision publique 0.14.44 du 19 décembre 2026
+
+Ajout de l’espace personnel, de cinq applications et de Shieldun. Le lecteur DJ Lite Web 1.59 partage sa bibliothèque avec Explorer. Le lecteur multimédia reprend les lecteurs de métadonnées de DJ Lite sous GPL-3.0-only. Les notices et licences d’origine sont conservées.

@@ -1,5 +1,14 @@
 # Validation de SHIELD OS
 
+## Version publique 0.14.44 — 19 décembre 2026
+
+- Le HTML de référence de la 0.13.44 correspond à l’empreinte de la précédente release. La comparaison des registres donne dix applications en 0.13.44 et quinze en 0.14.44.
+- `python3 build.py --check` vérifie les 799 460 octets de la distribution. SHA-256 — `f2c6803cdd5ef5a1dd2e1100de64b70222e0ac9c2806557412de48a7abfa86a4`.
+- Node.js a analysé les scripts OS et DJ. Des tests isolés ont vérifié l’association des fichiers ODT et ShieldSlides, le tri décroissant de 130 entrées audio synthétiques réparties dans deux dossiers, la séparation audio/vidéo et la limite d’imbrication de SHIELD OS.
+- Un test de l’Updater a comparé 0.13.44 et 0.14.44 et reconnu les noms et URL prévus pour les deux fichiers de la release.
+- Avec des éléments d’interface simulés, les contrôles de Shieldun ont couvert l’activation par profil, les notifications, les erreurs, les sept réponses cachées, le rappel de plein écran, l’arrêt et le redémarrage.
+- Ces contrôles ne reproduisent pas une session complète dans Chrome. Aucune nouvelle mesure sur Chromebook ni validation de tous les codecs audio et vidéo pour cette distribution.
+
 ## Synchronisation des sources 0.13.44 (1er décembre 2026)
 
 - Fichier autonome officiel : 646 693 octets ; SHA-256 : `3ddeb5ba90feaf37ee7488e15ab094724c4b7cf6ed266e4468b1af286341c341`, identique à l'empreinte publiée par GitHub Releases.

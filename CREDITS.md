@@ -15,3 +15,8 @@
 - Shield-77 : conception, profils audio personnalisés, direction créative et essais sur le Chromebook cible.
 - ChatGPT : assistance aux optimisations, transitions de Slides, corrections et tests de développement.
 - Notices historiques amont conservées sans modification dans `upstream/` ; les modifications plus récentes du DJ sont également documentées dans l'en-tête SPDX de `src/dj.html`. Le visuel de secours de la distribution OS reste un SVG original ; l'import de pochettes demeure local.
+
+## Révision 0.14.44
+
+- Shieldun provient du personnage de SHIELD LUCIOLE 1.5.2 de Shield-77. Les portraits en pixel art sont intégrés au HTML.
+- Media Player reprend les fonctions de lecture de métadonnées de SHIELD DJ Lite Web. Les crédits et les licences amont restent dans `upstream/`.

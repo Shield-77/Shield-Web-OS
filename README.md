@@ -30,32 +30,31 @@ Pourquoi avoir un ordinateur aussi capable pour ne presque rien en faire ?
 
 **Prendre le problème à l'envers.**
 
-## Téléchargements : SHIELD OS 0.13.44
+## Télécharger SHIELD OS 0.14.44
 
-> Version publique du 30 novembre 2026. Le HTML autonome et les sources de la branche principale sont synchronisés avec la release 0.13.44.
+[**Télécharger le HTML autonome**](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.14.44/ShieldOS-0.14.44.html) · [Sources de la 0.14.44 (ZIP)](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.14.44/ShieldOS-0.14.44-source.zip) · [Toutes les versions](https://github.com/Shield-77/Shield-Web-OS/releases)
 
-| Fichier | Description |
-| --- | --- |
-| [Télécharger SHIELD OS 0.13.44](https://github.com/Shield-77/Shield-Web-OS/releases/download/0.13.44/ShieldOS-0.13.44.html) | Version autonome officielle (646 693 octets, environ 632 Kio). Enregistrer le fichier puis l'ouvrir dans Chrome. |
-| [ShieldOS.html (main)](https://raw.githubusercontent.com/Shield-77/Shield-Web-OS/main/ShieldOS.html) | HTML autonome reconstruit à partir des sources du dépôt. |
-| [Code source (ZIP de main)](https://github.com/Shield-77/Shield-Web-OS/archive/refs/heads/main.zip) | Sources modifiables, HTML autonome, script de construction, crédits et licences. |
-| [Releases officielles](https://github.com/Shield-77/Shield-Web-OS/releases) | Versions numérotées et fichiers HTML de distribution. |
+La version publique du 19 décembre 2026 réunit **15 applications** dans un fichier de 799 460 octets, soit environ 781 Kio. Le ZIP contient le modèle OS, le lecteur DJ, le HTML reconstruit, le script de construction, les crédits et les licences.
 
-SHA-256 du HTML officiel 0.13.44 : `3ddeb5ba90feaf37ee7488e15ab094724c4b7cf6ed266e4468b1af286341c341`.
+SHA-256 du HTML — `f2c6803cdd5ef5a1dd2e1100de64b70222e0ac9c2806557412de48a7abfa86a4`
 
-**Sources reproductibles de la 0.13.44 :** [archive du commit de synchronisation](https://github.com/Shield-77/Shield-Web-OS/archive/b721c39fc0d5374bb7673df192606e4ca9baad95.zip). Le ZIP de `main` évolue avec le développement ; pour vérifier une archive historique, reconstruire le HTML avec `python3 build.py --check` et comparer son SHA-256 à celui indiqué ci-dessus.
+**Avant la mise à jour**, exportez vos documents et votre sauvegarde Recovery depuis l’ancienne version. Chrome peut isoler les données selon le chemin du fichier HTML. Gardez l’ancien fichier jusqu’à ce que vous ayez vérifié vos données. Si vous utilisez déjà Explorer, exportez aussi votre disque virtuel en `.shieldspace`. Cette archive distincte de Recovery n’est pas chiffrée.
 
-**Avant une mise à jour :** exporter les documents Writer et Slides et, lorsque disponible, une sauvegarde SHIELD Recovery. Le stockage d'un fichier HTML local peut être isolé selon son chemin dans Chrome. Ne pas supprimer l'ancien fichier avant d'avoir vérifié la migration des données.
+## Ce qui change depuis la 0.13.44
+
+Explorer permet de parcourir un dossier local en lecture seule et de partager sa musique avec Media Player et DJ Lite. Photo Studio envoie les images retouchées vers Writer ou Slides. Developer Studio et App Center complètent le bureau pour écrire et lancer des applications HTML. Writer ouvre désormais les fichiers ODT compatibles et Shieldun peut accompagner vos notifications.
+
+[Lire le changelog complet](CHANGELOG.md) · [Consulter les sources de cette version](https://github.com/Shield-77/Shield-Web-OS/tree/0.14.44)
 
 ## Démarrage
 
-Télécharger le HTML et l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer le plein écran lorsque le navigateur l'autorise. Ctrl seul ouvre le menu SHIELD ; les combinaisons Ctrl+C, Ctrl+V et Ctrl+S restent disponibles.
+Télécharger le HTML et l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer le plein écran lorsque le navigateur l'autorise. Ctrl seul ouvre le menu SHIELD. Les combinaisons Ctrl+C, Ctrl+V et Ctrl+S restent disponibles.
 
 ## Applications
 
 | Application | Fonction |
 | --- | --- |
-| SHIELD Writer | Traitement de texte, images, tableaux, zones de texte, ShieldDoc, exports DOCX/ODT simplifiés et impression PDF |
+| SHIELD Writer | Import ODT, traitement de texte, images, tableaux, zones de texte, ShieldDoc, exports DOCX/ODT simplifiés et impression PDF |
 | SHIELD DJ Lite | Lecteur audio local, effets en temps réel et Lyrics Studio |
 | SHIELD Calculator | Calculatrice et historique |
 | SHIELD Converter | Conversion audio vers WAV ; vidéo et images prévues |
@@ -65,8 +64,13 @@ Télécharger le HTML et l'ouvrir dans Chrome. Appuyer sur Entrée pour lancer l
 | SHIELD Guide | Guides rapides, complets et accompagnés, illustrés |
 | SHIELD Slides | Édition visuelle, transitions, présentation plein écran, exports HTML, PPTX et ODP |
 | SHIELD OS Updater | Vérification des versions GitHub et téléchargement des mises à jour |
+| SHIELD Explorer | Dossiers locaux en lecture seule, disque virtuel par profil et sauvegarde .shieldspace |
+| SHIELD Media Player | Audio, vidéo, file de lecture, pochettes et paroles |
+| SHIELD Photo Studio | Recadrage, rotation, miroir, luminosité, contraste et export PNG |
+| SHIELD Developer Studio | Édition de code et aperçu HTML isolé |
+| SHIELD App Center | Gestion et lancement d’applications HTML locales |
 
-## Nouveautés de la 0.13.44
+## Historique de la 0.13.44
 
 Cette version rassemble les développements depuis la release publique 0.13.35. Voir les [notes de release complètes](https://github.com/Shield-77/Shield-Web-OS/releases/tag/0.13.44).
 
@@ -160,7 +164,7 @@ ASUS Chromebook CM1406CM4A, MediaTek Kompanio 540, Mali-G57 MC2, 8 Go de RAM, é
 
 ## Sources et construction
 
-Le dépôt contient [le modèle OS](src/ShieldOS.template.html), [le moteur DJ intégré](src/dj.html) et [build.py](build.py). Après extraction de l'archive source de main, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`, ou `python3 build.py --check` pour vérifier que le HTML correspond exactement aux sources sans l'écraser. Python n'est pas nécessaire pour utiliser le HTML final. Les contrôles de synchronisation sont documentés dans [TESTS.md](TESTS.md).
+Le dépôt contient [le modèle OS](src/ShieldOS.template.html), [le moteur DJ intégré](src/dj.html) et [build.py](build.py). Après extraction de l’archive des sources, exécuter `python3 build.py` pour reconstruire `ShieldOS.html`, ou `python3 build.py --check` pour vérifier que le HTML correspond exactement aux sources sans l'écraser. Python n'est pas nécessaire pour utiliser le HTML final. Les contrôles de synchronisation sont documentés dans [TESTS.md](TESTS.md).
 
 ## Crédits et licences
 
