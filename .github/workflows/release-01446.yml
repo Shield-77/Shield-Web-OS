@@ -1,0 +1,41 @@
+name: Publish SHIELD OS 0.14.46
+on:
+  push:
+    branches:
+      - release/publish-0.14.46
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Shield-77/Shield-Web-OS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SOURCE: 1048d753cdcf871fcd03d2198e9ca497310619c7
+    steps:
+      - name: Check and package the public source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --no-tags --depth=1 https://github.com/Shield-77/Shield-Web-OS.git "$SOURCE"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python3 build.py --check
+          echo 'd6b14d38a00b2ca9ab2c41fa7a849eea4475ed8379d2a13f269b87c6caf1264e  ShieldOS.html' | sha256sum -c -
+          node tests/shieldun.cjs
+          sed '/^---$/,$d' CHANGELOG.md > notes.md
+          cp ShieldOS.html ShieldOS-0.14.46.html
+          git archive --format=zip --prefix=ShieldOS-0.14.46/ -o ShieldOS-0.14.46-source.zip "$SOURCE"
+          unzip -q ShieldOS-0.14.46-source.zip -d verify
+          python3 verify/ShieldOS-0.14.46/build.py --check
+          cmp ShieldOS-0.14.46.html verify/ShieldOS-0.14.46/ShieldOS.html
+      - name: Publish both assets at the exact source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create 0.14.46 ShieldOS-0.14.46.html ShieldOS-0.14.46-source.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --latest \
+            --title "SHIELD OS Web 0.14.46 — Les expressions de Shieldun" --notes-file notes.md
