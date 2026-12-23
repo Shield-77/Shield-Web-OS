@@ -10,7 +10,7 @@
 >
 > No confirmed return date.
 >
-> — Shield Conceptor
+> — Shield-77
 
 # SHIELD OS
 
