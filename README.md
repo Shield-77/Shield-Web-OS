@@ -198,3 +198,16 @@ Merci aux équipes de devkitPro, Luma3DS, Aroma, Tiramisu, Pretendo et à la com
 SHIELD OS est fourni sans garantie. Les bugs et suggestions sont bienvenus dans [Issues](https://github.com/Shield-77/Shield-Web-OS/issues).
 
 **SHIELD | Prendre le problème à l'envers.**
+> [!NOTE]
+> ### SHIELD: The Undefined End
+>
+> Active development is on hold until summer 2027
+> (July/August) at the earliest, for personal and
+> financial reasons.
+>
+> All SHIELD projects remain free and open source.
+> Community contributions are still welcome.
+>
+> No confirmed return date.
+>
+> — Shield-77 
